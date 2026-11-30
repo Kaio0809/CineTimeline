@@ -116,72 +116,89 @@ function _7(dadosGrafo){return(
 )}
 
 function _criarTooltip(d3){return(
-(svg, largura, altura) => {
-  const tooltip = svg.append('g')
-    .attr('pointer-events', 'none')
-    .attr('visibility', 'hidden');
+  (svg, largura, altura) => {
+    const tamanhoFonte = 18;
+    const escala = tamanhoFonte / 12;
 
-  const fundo = tooltip.append('rect')
-    .attr('fill', '#262626')
-    .attr('rx', 5);
-
-  const texto = tooltip.append('text')
-    .attr('font-size', 12)
-    .attr('fill', '#ffffff');
-
-  function mostrar(event, linhas) {
-    const [mouseX, mouseY] = d3.pointer(event, svg.node());
-
-    texto.selectAll('tspan')
-      .data(linhas)
-      .join('tspan')
-      .attr('x', 10)
-      .attr('y', (d, i) => 18 + i * 18)
-      .attr('font-weight', (d, i) =>
-        i === 0 ? 'bold' : 'normal'
-      )
-      .attr('fill', (d, i) =>
-        i === 0 ? '#ffffff' : '#ffce80'
-      )
-      .text(d => d);
-
-    const caixa = texto.node().getBBox();
-
-    const larguraTooltip = caixa.width + 20;
-    const alturaTooltip = linhas.length * 18 + 10;
-
-    fundo
-      .attr('width', larguraTooltip)
-      .attr('height', alturaTooltip);
-
-    const posicaoX = Math.max(
-      4,
-      Math.min(
-        mouseX + 15,
-        largura - larguraTooltip - 4
-      )
+    let tooltip = document.getElementById(
+      'generos-tooltip-global'
     );
 
-    const posicaoY = Math.max(
-      4,
-      Math.min(
-        mouseY + 15,
-        altura - alturaTooltip - 4
-      )
-    );
+    if (!tooltip) {
+      tooltip = document.createElement('div');
+      tooltip.id = 'generos-tooltip-global';
 
-    tooltip
-      .attr('transform', `translate(${posicaoX}, ${posicaoY})`)
-      .attr('visibility', 'visible')
-      .raise();
+      document.body.appendChild(tooltip);
+    }
+
+    Object.assign(tooltip.style, {
+      position: 'fixed',
+      display: 'none',
+      pointerEvents: 'none',
+      zIndex: '99999',
+      background: '#262626',
+      borderRadius: `${5 * escala}px`,
+      padding: `${5 * escala}px ${10 * escala}px`,
+      fontSize: `${tamanhoFonte}px`,
+      lineHeight: `${18 * escala}px`,
+      width: 'max-content',
+      maxWidth: 'calc(100vw - 16px)',
+      boxSizing: 'border-box',
+      overflowWrap: 'anywhere'
+    });
+
+    function mostrar(event, linhas) {
+      tooltip.replaceChildren();
+
+      tooltip.style.fontFamily = getComputedStyle(
+        svg.node()
+      ).fontFamily;
+
+      linhas.forEach((linha, i) => {
+        const texto = document.createElement('div');
+
+        texto.textContent = linha;
+
+        texto.style.color =
+          i === 0 ? '#ffffff' : '#ffce80';
+
+        texto.style.fontWeight =
+          i === 0 ? 'bold' : 'normal';
+
+        tooltip.appendChild(texto);
+      });
+
+      tooltip.style.display = 'block';
+      tooltip.origem = svg.node();
+
+      const posicaoX = Math.max(
+        4,
+        Math.min(
+          event.clientX + 15,
+          window.innerWidth - tooltip.offsetWidth - 4
+        )
+      );
+
+      const posicaoY = Math.max(
+        4,
+        Math.min(
+          event.clientY + 15,
+          window.innerHeight - tooltip.offsetHeight - 4
+        )
+      );
+
+      tooltip.style.left = `${posicaoX}px`;
+      tooltip.style.top = `${posicaoY}px`;
+    }
+
+    function ocultar() {
+      if (tooltip.origem === svg.node()) {
+        tooltip.style.display = 'none';
+      }
+    }
+
+    return {mostrar, ocultar};
   }
-
-  function ocultar() {
-    tooltip.attr('visibility', 'hidden');
-  }
-
-  return {mostrar, ocultar};
-}
 )}
 
 function _grafoGeneros(dadosGrafo,d3,estadoGeneros,Event,coresGeneros,criarTooltip,invalidation)

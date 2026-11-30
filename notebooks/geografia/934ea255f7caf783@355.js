@@ -376,7 +376,7 @@ function _paisSelecionado(mapa){return(
 mapa
 )}
 
-function _distribuicaoGeneros(paisSelecionado,d3,dadosGenerosPeriodo,dadosGeneros,dadosPaisHistorico,generosPorFilme,usaAmostraGeneros,filtrarFilmes,dadosPais,notasSelecionadas)
+function _distribuicaoGeneros(paisSelecionado,d3,dadosGenerosPeriodo,dadosGeneros,dadosPaisHistorico,generosPorFilme,usaAmostraGeneros,filtrarFilmes,dadosPais,notasSelecionadas,selecaoEconomica)
 {
   if (!paisSelecionado) return [];
 
@@ -415,7 +415,8 @@ function _distribuicaoGeneros(paisSelecionado,d3,dadosGenerosPeriodo,dadosGenero
   }
 
   const filmes = filtrarFilmes(dadosPais, {
-    notas: notasSelecionadas
+    notas: notasSelecionadas,
+    economia: selecaoEconomica
   });
 
   const associacoes = filmes.flatMap(filme =>
@@ -441,7 +442,6 @@ function _distribuicaoGeneros(paisSelecionado,d3,dadosGenerosPeriodo,dadosGenero
       a.genero.localeCompare(b.genero)
     );
 }
-
 
 function _graficoGeneros(distribuicaoGeneros,estadoFiltros,d3,paisSelecionado,atualizarFiltro,criarTooltip,invalidation)
 {
@@ -641,8 +641,8 @@ function _graficoGeneros(distribuicaoGeneros,estadoFiltros,d3,paisSelecionado,at
 }
 
 
-function _usaAmostraGeneros(notasSelecionadas){return(
-notasSelecionadas.length > 0
+function _usaAmostraGeneros(notasSelecionadas,selecaoEconomica){return(
+  notasSelecionadas.length > 0 || selecaoEconomica != null
 )}
 
 function _dadosGenerosPeriodo(paisSelecionado,dadosGeneros,periodoGeografia)
@@ -695,14 +695,15 @@ d3.group(
 )
 )}
 
-function _dadosNotas(filtrarFilmes,dadosPais,generosSelecionados){return(
-filtrarFilmes(dadosPais, {
-  generos: generosSelecionados
-}).filter(d =>
-  Number.isFinite(d.nota) &&
-  d.nota > 0 &&
-  d.nota <= 10
-)
+function _dadosNotas(filtrarFilmes,dadosPais,generosSelecionados,selecaoEconomica){return(
+  filtrarFilmes(dadosPais, {
+    generos: generosSelecionados,
+    economia: selecaoEconomica
+  }).filter(d =>
+    Number.isFinite(d.nota) &&
+    d.nota > 0 &&
+    d.nota <= 10
+  )
 )}
 
 function _intervalosNotas(d3,dadosNotas){return(
@@ -1186,7 +1187,7 @@ dadosPais.filter(d => {
 })
 )}
 
-function _graficoEconomico(d3,paisSelecionado,dadosPaisHistorico,periodoGeografia,dadosEconomicos,criarTooltip,corDestaque)
+function _graficoEconomico(d3,paisSelecionado,dadosPaisHistorico,periodoGeografia,dadosEconomicos,criarTooltip,corDestaque,estadoFiltros,atualizarFiltro,abrirPopupFilme)
 {
   const largura = 640;
   const altura = 440;
@@ -1415,14 +1416,19 @@ function _graficoEconomico(d3,paisSelecionado,dadosPaisHistorico,periodoGeografi
   function limparDestaque() {
     pontos
       .attr('r', 4)
-      .attr('opacity', 0.8)
+      .attr('opacity', d =>
+        dentro(d, estadoFiltros.economia.value) ? 0.8 : 0.15
+      )
       .attr('stroke', 'none');
 
     tooltip.ocultar();
   }
 
   svg.on('pointermove.tooltip', event => {
-    if (!delaunay) return;
+    if (event.buttons || !delaunay) {
+      tooltip.ocultar();
+      return;
+    }
 
     const [mouseX, mouseY] = d3.pointer(
       event,
@@ -1459,7 +1465,13 @@ function _graficoEconomico(d3,paisSelecionado,dadosPaisHistorico,periodoGeografi
 
     pontos
       .attr('r', d => d === filme ? 6 : 4)
-      .attr('opacity', d => d === filme ? 1 : 0.25)
+      .attr('opacity', d =>
+        d === filme
+          ? 1
+          : dentro(d, estadoFiltros.economia.value)
+            ? 0.25
+            : 0.15
+      )
       .attr('stroke', d => d === filme ? corDestaque : 'none');
 
     pontos.filter(d => d === filme).raise();
@@ -1480,10 +1492,179 @@ function _graficoEconomico(d3,paisSelecionado,dadosPaisHistorico,periodoGeografi
     ]);
   });
 
-  svg.on('pointerleave.tooltip', limparDestaque);
+    svg.on('pointerleave.tooltip', limparDestaque);
 
-  return svg.node();
-}
+    let restaurando = false;
+    let inicio = null;
+    let anterior = null;
+
+    function dentro(d, filtro) {
+      return !filtro || (
+        d.orcamento_usd >= filtro.orcamentoMinimo &&
+        d.orcamento_usd <= filtro.orcamentoMaximo &&
+        d.bilheteria_usd >= filtro.bilheteriaMinima &&
+        d.bilheteria_usd <= filtro.bilheteriaMaxima
+      );
+    }
+
+    function limites(selecao) {
+      if (!selecao) return null;
+
+      const [[x0, y0], [x1, y1]] = selecao;
+
+      return {
+        orcamentoMinimo: x.invert(x0),
+        orcamentoMaximo: x.invert(x1),
+        bilheteriaMinima: y.invert(y1),
+        bilheteriaMaxima: y.invert(y0)
+      };
+    }
+
+    function pixels(filtro) {
+      return filtro ? [
+        [
+          x(filtro.orcamentoMinimo),
+          y(filtro.bilheteriaMaxima)
+        ],
+        [
+          x(filtro.orcamentoMaximo),
+          y(filtro.bilheteriaMinima)
+        ]
+      ] : null;
+    }
+
+    function destacar(filtro) {
+      pontos
+        .attr('r', 4)
+        .attr('stroke', 'none')
+        .attr('opacity', d =>
+          dentro(d, filtro) ? 0.8 : 0.15
+        );
+    }
+
+    function posicao(event) {
+      const e = event.changedTouches?.[0] ?? event;
+      return d3.pointer(e, svg.node());
+    }
+
+    const brush = d3.brush()
+      .extent([
+        [margem.left, margem.top],
+        [largura - margem.right, altura - margem.bottom]
+      ])
+      .on('start', event => {
+        if (restaurando) return;
+
+        tooltip.ocultar();
+
+        anterior = estadoFiltros.economia.value;
+
+        inicio = event.sourceEvent
+          ? posicao(event.sourceEvent)
+          : null;
+      })
+      .on('brush', event => {
+        tooltip.ocultar();
+        destacar(limites(event.selection));
+      })
+      .on('end', event => {
+        if (restaurando) return;
+
+        if (inicio && event.sourceEvent && delaunay) {
+          const [mx, my] = posicao(event.sourceEvent);
+
+          const deslocamento = Math.hypot(
+            mx - inicio[0],
+            my - inicio[1]
+          );
+
+          if (deslocamento < 4) {
+            const filme = dadosEconomicos[
+              delaunay.find(mx, my)
+            ];
+
+            if (filme) {
+              const distancia = Math.hypot(
+                mx - x(filme.orcamento_usd),
+                my - y(filme.bilheteria_usd)
+              );
+
+              if (distancia <= 10) {
+                restaurando = true;
+
+                grupoBrush.call(
+                  brush.move,
+                  pixels(anterior)
+                );
+
+                restaurando = false;
+
+                destacar(anterior);
+                abrirPopupFilme(filme);
+
+                return;
+              }
+            }
+          }
+        }
+
+        const filtro = limites(event.selection);
+
+        destacar(filtro);
+
+        atualizarFiltro(
+          estadoFiltros.economia,
+          filtro
+        );
+      });
+
+    const grupoBrush = svg.append('g')
+      .call(brush);
+
+    grupoBrush.select('.overlay')
+      .style('cursor', 'crosshair');
+
+    grupoBrush.select('.selection')
+      .attr('fill', '#bf4928')
+      .attr('fill-opacity', 0.07)
+      .attr('stroke', corDestaque)
+      .attr('stroke-width', 1.5);
+
+    grupoBrush.selectAll('.handle')
+      .attr('fill', '#bf4928')
+      .attr('stroke', '#262626');
+
+    if (estadoFiltros.economia.value) {
+      restaurando = true;
+
+      grupoBrush.call(
+        brush.move,
+        pixels(estadoFiltros.economia.value)
+      );
+
+      restaurando = false;
+
+      destacar(estadoFiltros.economia.value);
+    }
+
+    svg.on('dblclick.economia', () => {
+      grupoBrush.call(brush.move, null);
+    });
+
+    svg.append('text')
+      .attr('x', largura / 2)
+      .attr('y', altura - 17)
+      .attr('font-size', 10)
+      .attr('text-anchor', 'middle')
+      .attr('fill', 'currentColor')
+      .attr('opacity', 0.7)
+      .attr('pointer-events', 'none')
+      .text(
+        'Arraste para filtrar · Clique no filme para abrir · Duplo clique para limpar'
+      );
+
+    return svg.node();
+  };
 
 
 function _selecaoEconomica(Generators,estadoFiltros){return(
@@ -1634,15 +1815,15 @@ function _criarTooltip(d3){return(
 }
 )}
 
-function _dadosFiltrados(filtrarFilmes,dadosPais,generosSelecionados,notasSelecionadas){return(
-filtrarFilmes(dadosPais, {
-  generos: generosSelecionados,
-  notas: notasSelecionadas
-})
+function _dadosFiltrados(filtrarFilmes,dadosPais,generosSelecionados,notasSelecionadas,selecaoEconomica){return(
+  filtrarFilmes(dadosPais, {
+    generos: generosSelecionados,
+    notas: notasSelecionadas,
+    economia: selecaoEconomica
+  })
 )}
 
-function _criarRankingFilmes(d3,paisSelecionado,criarTooltip,corDestaque){return(
-(filmes, campo, titulo, rotuloEixo) => {
+function _criarRankingFilmes(d3,paisSelecionado,criarTooltip,corDestaque,abrirPopupFilme){return((filmes, campo, titulo, rotuloEixo) => {
   const largura = 640;
   const altura = 340;
 
@@ -1828,6 +2009,12 @@ function _criarRankingFilmes(d3,paisSelecionado,criarTooltip,corDestaque){return
   const tooltip = criarTooltip(svg, largura, altura);
 
   grupos
+    .style('cursor', 'pointer')
+    .on('click', (event, filme) => {
+      event.stopPropagation();
+      tooltip.ocultar();
+      abrirPopupFilme(filme);
+    })
     .on('pointermove.tooltip', (event, filme) => {
       grupos.attr('opacity', d =>
         d === filme ? 1 : 0.25
@@ -1945,8 +2132,7 @@ function _rankingGeral(dadosFiltrados,pontuacaoFilmes)
 }
 
 
-function _graficoRankingGeral(d3,paisSelecionado,periodoGeografia,rankingGeral,criarTooltip,corDestaque)
-{
+function _graficoRankingGeral(d3,paisSelecionado,periodoGeografia,rankingGeral,criarTooltip,corDestaque,abrirPopupFilme){
   const largura = 640;
   const altura = 340;
 
@@ -2137,6 +2323,12 @@ function _graficoRankingGeral(d3,paisSelecionado,periodoGeografia,rankingGeral,c
   const tooltip = criarTooltip(svg, largura, altura);
 
   grupos
+    .style('cursor', 'pointer')
+    .on('click', (event, filme) => {
+      event.stopPropagation();
+      tooltip.ocultar();
+      abrirPopupFilme(filme);
+    })
     .on('pointermove.tooltip', (event, filme) => {
       grupos.attr('opacity', d =>
         d === filme ? 1 : 0.25
@@ -2234,8 +2426,7 @@ dadosFiltrados
   .slice(0, 5)
 )}
 
-function _indicadoresPais(paisSelecionado,dadosFiltrados,dadosGenerosPeriodo,generosSelecionados,notasSelecionadas,quantidadePeriodoPais,d3)
-{
+function _indicadoresPais(paisSelecionado,dadosFiltrados,dadosGenerosPeriodo,generosSelecionados,notasSelecionadas,quantidadePeriodoPais,d3,selecaoEconomica){
   if (!paisSelecionado) return null;
 
   const filmes = [...new Map(
@@ -2249,6 +2440,7 @@ function _indicadoresPais(paisSelecionado,dadosFiltrados,dadosGenerosPeriodo,gen
 
   const usaAgregado =
     notasSelecionadas.length === 0 &&
+    selecaoEconomica == null &&
     registros.length > 0;
 
   const notas = filmes.filter(d =>
@@ -3074,6 +3266,185 @@ function _rankingProdutores(dadosPaises,periodoGeografia,d3,paisSelecionado,$0,M
   return svg.node();
 }
 
+function _abrirPopupFilme(html,generosPorFilme,dados){return(
+  filme => {
+    filme = dados.find(
+      d => d.id_tmdb === filme.id_tmdb
+    ) ?? filme;
+
+    document.getElementById(
+      'popup-filme-geografia'
+    )?.remove();
+
+    const generos = (
+      generosPorFilme.get(filme.id_tmdb) ?? []
+    ).map(d => d.generos).join(', ');
+
+    const numero = new Intl.NumberFormat('pt-BR', {
+      maximumFractionDigits: 2
+    });
+
+    const formatar = v =>
+      Number.isFinite(v) ? numero.format(v) : '—';
+
+    const informacoes = [
+      ['Ano', filme.ano ?? '—'],
+      ['Nota TMDB', formatar(filme.nota)],
+      ['Popularidade', formatar(filme.popularidade)],
+      ['Gêneros', generos || '—'],
+      ['Duração', filme.duracao_min
+        ? `${filme.duracao_min} min`
+        : '—'],
+      ['Idioma original', filme.idioma_original ?? '—']
+    ];
+
+    const posterUrl = filme.poster_url || (
+      filme.poster_path
+        ? `https://image.tmdb.org/t/p/w500${filme.poster_path}`
+        : null
+    );
+
+    const poster = posterUrl
+      ? html`
+        <img src="${posterUrl}" style="
+          width:180px;
+          border-radius:8px;
+          object-fit:cover;
+          align-self:start;
+        ">
+      `
+      : html`
+        <div style="
+          width:180px;
+          min-height:250px;
+          background:#eee;
+          border-radius:8px;
+          display:grid;
+          place-items:center;
+          color:#777;
+        ">
+          Sem pôster
+        </div>
+      `;
+
+    const popup = html`
+      <div id="popup-filme-geografia" style="
+        position:fixed;
+        inset:0;
+        background:rgba(0,0,0,.7);
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        z-index:99999;
+        padding:20px;
+      ">
+        <div style="
+          width:650px;
+          max-width:95vw;
+          max-height:90vh;
+          overflow:auto;
+          background:#fff;
+          color:#262626;
+          border-radius:14px;
+          padding:24px;
+          box-sizing:border-box;
+          box-shadow:0 15px 50px rgba(0,0,0,.3);
+        ">
+          <div style="
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap:15px;
+            margin-bottom:20px;
+          ">
+            <h2 style="
+              margin:0;
+              font-size:22px;
+            ">
+              ${filme.titulo ?? 'Sem título'}
+            </h2>
+
+            <button
+              class="fechar-popup"
+              aria-label="Fechar"
+              style="
+                border:none;
+                background:#eee;
+                color:#262626;
+                border-radius:50%;
+                width:32px;
+                height:32px;
+                flex-shrink:0;
+                font-size:20px;
+                cursor:pointer;
+              "
+            >×</button>
+          </div>
+
+          <div style="
+            display:grid;
+            grid-template-columns:180px 1fr;
+            gap:22px;
+          ">
+            ${poster}
+
+            <div style="
+              display:grid;
+              grid-template-columns:repeat(2,minmax(0,1fr));
+              gap:12px;
+              align-content:start;
+            ">
+              ${informacoes.map(([rotulo, valor]) => html`
+                <div style="
+                  padding:12px;
+                  background:#f5f5f5;
+                  border-radius:8px;
+                  overflow-wrap:anywhere;
+                ">
+                  <div style="
+                    font-size:11px;
+                    color:#777;
+                    margin-bottom:6px;
+                  ">
+                    ${rotulo}
+                  </div>
+
+                  <div style="
+                    font-size:15px;
+                    font-weight:600;
+                  ">
+                    ${valor}
+                  </div>
+                </div>
+              `)}
+            </div>
+          </div>
+
+          <div style="
+            margin-top:20px;
+            font-size:11px;
+            color:#888;
+            text-align:right;
+          ">
+            CineTimeline · Dados TMDB
+          </div>
+        </div>
+      </div>
+    `;
+
+    popup.querySelector('.fechar-popup').onclick = () => {
+      popup.remove();
+    };
+
+    popup.addEventListener('click', event => {
+      if (event.target === popup) {
+        popup.remove();
+      }
+    });
+
+    document.body.appendChild(popup);
+  }
+)}
 
 export default function define(runtime, observer) {
   const main = runtime.module();
@@ -3106,40 +3477,40 @@ export default function define(runtime, observer) {
   main.variable(observer("quantidadePorPais")).define("quantidadePorPais", ["d3","dadosPaises"], _quantidadePorPais);
   main.variable(observer("paisesMapa")).define("paisesMapa", ["paises","codigoIso","quantidadePorPais"], _paisesMapa);
   main.variable(observer("paisSelecionado")).define("paisSelecionado", ["mapa"], _paisSelecionado);
-  main.variable(observer("distribuicaoGeneros")).define("distribuicaoGeneros", ["paisSelecionado","d3","dadosGenerosPeriodo","dadosGeneros","dadosPaisHistorico","generosPorFilme","usaAmostraGeneros","filtrarFilmes","dadosPais","notasSelecionadas"], _distribuicaoGeneros);
+  main.variable(observer("distribuicaoGeneros")).define("distribuicaoGeneros", ["paisSelecionado","d3","dadosGenerosPeriodo","dadosGeneros","dadosPaisHistorico","generosPorFilme","usaAmostraGeneros","filtrarFilmes","dadosPais","notasSelecionadas","selecaoEconomica"], _distribuicaoGeneros);
   main.variable(observer("viewof graficoGeneros")).define("viewof graficoGeneros", ["distribuicaoGeneros","estadoFiltros","d3","paisSelecionado","atualizarFiltro","criarTooltip","invalidation"], _graficoGeneros);
   main.variable(observer("graficoGeneros")).define("graficoGeneros", ["Generators", "viewof graficoGeneros"], (G, _) => G.input(_));
-  main.variable(observer("usaAmostraGeneros")).define("usaAmostraGeneros", ["notasSelecionadas"], _usaAmostraGeneros);
+  main.variable(observer("usaAmostraGeneros")).define("usaAmostraGeneros", ["notasSelecionadas","selecaoEconomica"], _usaAmostraGeneros);
   main.variable(observer("dadosGenerosPeriodo")).define("dadosGenerosPeriodo", ["paisSelecionado","dadosGeneros","periodoGeografia"], _dadosGenerosPeriodo);
   main.variable(observer("quantidadePeriodoPais")).define("quantidadePeriodoPais", ["paisSelecionado","dadosPaises","periodoGeografia","d3"], _quantidadePeriodoPais);
   main.variable(observer("generosSelecionados")).define("generosSelecionados", ["Generators","estadoFiltros"], _generosSelecionados);
   main.variable(observer("dadosPais")).define("dadosPais", ["dadosPaisHistorico","periodoGeografia"], _dadosPais);
   main.variable(observer("generosFilmes")).define("generosFilmes", ["FileAttachment"], _generosFilmes);
   main.variable(observer("generosPorFilme")).define("generosPorFilme", ["d3","generosFilmes"], _generosPorFilme);
-  main.variable(observer("dadosNotas")).define("dadosNotas", ["filtrarFilmes","dadosPais","generosSelecionados"], _dadosNotas);
+  main.variable(observer("dadosNotas")).define("dadosNotas", ["filtrarFilmes","dadosPais","generosSelecionados","selecaoEconomica"], _dadosNotas);
   main.variable(observer("intervalosNotas")).define("intervalosNotas", ["d3","dadosNotas"], _intervalosNotas);
   main.variable(observer("viewof graficoNotas")).define("viewof graficoNotas", ["d3","estadoFiltros","paisSelecionado","dadosNotas","intervalosNotas","periodoGeografia","DOM","criarTooltip","corDestaque","atualizarFiltro"], _graficoNotas);
   main.variable(observer("graficoNotas")).define("graficoNotas", ["Generators", "viewof graficoNotas"], (G, _) => G.input(_));
   main.variable(observer("notasSelecionadas")).define("notasSelecionadas", ["Generators","estadoFiltros"], _notasSelecionadas);
   main.variable(observer("dadosEconomicos")).define("dadosEconomicos", ["dadosPais","generosSelecionados","generosPorFilme","notasSelecionadas"], _dadosEconomicos);
-  main.variable(observer("graficoEconomico")).define("graficoEconomico", ["d3","paisSelecionado","dadosPaisHistorico","periodoGeografia","dadosEconomicos","criarTooltip","corDestaque"], _graficoEconomico);
+  main.variable(observer("graficoEconomico")).define("graficoEconomico", ["d3","paisSelecionado","dadosPaisHistorico","periodoGeografia","dadosEconomicos","criarTooltip","corDestaque","estadoFiltros","atualizarFiltro","abrirPopupFilme"], _graficoEconomico);
   main.variable(observer("selecaoEconomica")).define("selecaoEconomica", ["Generators","estadoFiltros"], _selecaoEconomica);
   main.variable(observer("filmesSelecionados")).define("filmesSelecionados", ["selecaoEconomica","dadosEconomicos"], _filmesSelecionados);
   main.variable(observer("estadoFiltros")).define("estadoFiltros", ["paisSelecionado"], _estadoFiltros);
   main.variable(observer("atualizarFiltro")).define("atualizarFiltro", ["Event"], _atualizarFiltro);
   main.variable(observer("filtrarFilmes")).define("filtrarFilmes", ["generosPorFilme"], _filtrarFilmes);
   main.variable(observer("criarTooltip")).define("criarTooltip", ["d3"], _criarTooltip);
-  main.variable(observer("dadosFiltrados")).define("dadosFiltrados", ["filtrarFilmes","dadosPais","generosSelecionados","notasSelecionadas"], _dadosFiltrados);
-  main.variable(observer("criarRankingFilmes")).define("criarRankingFilmes", ["d3","paisSelecionado","criarTooltip","corDestaque"], _criarRankingFilmes);
+  main.variable(observer("dadosFiltrados")).define("dadosFiltrados", ["filtrarFilmes","dadosPais","generosSelecionados","notasSelecionadas","selecaoEconomica"], _dadosFiltrados);
+  main.variable(observer("criarRankingFilmes")).define("criarRankingFilmes", ["d3","paisSelecionado","criarTooltip","corDestaque","abrirPopupFilme"], _criarRankingFilmes);
   main.variable(observer("pontuacaoFilmes")).define("pontuacaoFilmes", ["dadosPais","d3"], _pontuacaoFilmes);
   main.variable(observer("rankingGeral")).define("rankingGeral", ["dadosFiltrados","pontuacaoFilmes"], _rankingGeral);
-  main.variable(observer("graficoRankingGeral")).define("graficoRankingGeral", ["d3","paisSelecionado","periodoGeografia","rankingGeral","criarTooltip","corDestaque"], _graficoRankingGeral);
+  main.variable(observer("graficoRankingGeral")).define("graficoRankingGeral", ["d3","paisSelecionado","periodoGeografia","rankingGeral","criarTooltip","corDestaque","abrirPopupFilme"], _graficoRankingGeral);
   main.variable(observer("periodosGeografia")).define("periodosGeografia", ["d3"], _periodosGeografia);
   main.variable(observer("dadosPaisHistorico")).define("dadosPaisHistorico", ["paisSelecionado","dados"], _dadosPaisHistorico);
   main.variable(observer("rankingPopularidade")).define("rankingPopularidade", ["dadosFiltrados"], _rankingPopularidade);
   main.variable(observer("rankingNotas")).define("rankingNotas", ["dadosFiltrados"], _rankingNotas);
-  main.variable(observer("indicadoresPais")).define("indicadoresPais", ["paisSelecionado","dadosFiltrados","dadosGenerosPeriodo","generosSelecionados","notasSelecionadas","quantidadePeriodoPais","d3"], _indicadoresPais);
-  main.variable(observer("painelIndicadores")).define("painelIndicadores", ["indicadoresPais","paisSelecionado","html","generosSelecionados","distribuicaoGeneros","d3","usaAmostraGeneros","periodoGeografia"], _painelIndicadores);
+  main.variable(observer("indicadoresPais")).define("indicadoresPais", ["paisSelecionado","dadosFiltrados","dadosGenerosPeriodo","generosSelecionados","notasSelecionadas","quantidadePeriodoPais","d3","selecaoEconomica"], _indicadoresPais);  main.variable(observer("painelIndicadores")).define("painelIndicadores", ["indicadoresPais","paisSelecionado","html","generosSelecionados","distribuicaoGeneros","d3","usaAmostraGeneros","periodoGeografia"], _painelIndicadores);
   main.variable(observer("rankingProdutores")).define("rankingProdutores", ["dadosPaises","periodoGeografia","d3","paisSelecionado","viewof mapa","MouseEvent"], _rankingProdutores);
+  main.variable(observer("abrirPopupFilme")).define("abrirPopupFilme", ["html","generosPorFilme","dados"], _abrirPopupFilme);
   return main;
 }

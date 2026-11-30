@@ -13,11 +13,15 @@ function criarHost(nome, classe = '') {
 
 function criarPainel(titulo, classe) {
   const painel = elemento('section', `geografia__painel ${classe}`);
+
   painel.append(
     elemento('h3', 'geografia__painel-titulo', titulo)
   );
+
   const conteudo = elemento('div', 'geografia__painel-conteudo');
+
   painel.append(conteudo);
+
   return {painel, conteudo};
 }
 
@@ -51,7 +55,106 @@ function criarSvg(d3, largura = 700, altura = 230) {
     .attr('class', 'geografia__grafico-svg');
 }
 
+function ocultarTooltipGlobal() {
+  const tooltip = document.getElementById(
+    'geografia-tooltip-global'
+  );
+
+  if (tooltip) tooltip.style.display = 'none';
+}
+
+function criarTooltipPadrao() {
+  let tooltip = document.getElementById(
+    'geografia-tooltip-global'
+  );
+
+  if (!tooltip) {
+    tooltip = elemento('div', 'geografia__tooltip');
+
+    tooltip.id = 'geografia-tooltip-global';
+
+    document.body.appendChild(tooltip);
+  }
+
+  Object.assign(tooltip.style, {
+    position: 'fixed',
+    zIndex: '99998',
+    display: 'none',
+    pointerEvents: 'none',
+    padding: '10px 14px',
+    maxWidth: 'min(340px, calc(100vw - 16px))',
+    boxSizing: 'border-box',
+    background: '#262626',
+    color: '#ffffff',
+    border: '1px solid #454545',
+    borderRadius: '8px',
+    boxShadow: '0 4px 15px rgba(0,0,0,.18)',
+    fontFamily: 'Arial, sans-serif',
+    fontSize: '14px',
+    fontWeight: '400',
+    lineHeight: '1.6',
+    whiteSpace: 'pre-line',
+    overflowWrap: 'anywhere'
+  });
+
+  function mostrar(event, linhas) {
+    const titulo = elemento(
+      'strong',
+      'geografia__tooltip-titulo',
+      linhas[0]
+    );
+
+    Object.assign(titulo.style, {
+      display: 'block',
+      color: '#ffce80',
+      fontSize: '15px',
+      fontWeight: '700',
+      marginBottom: '4px'
+    });
+
+    const corpo = elemento(
+      'div',
+      '',
+      linhas.slice(1).join('\n')
+    );
+
+    tooltip.replaceChildren(titulo, corpo);
+
+    tooltip.style.display = 'block';
+
+    const largura = tooltip.offsetWidth;
+    const altura = tooltip.offsetHeight;
+
+    const x = Math.max(
+      8,
+      Math.min(
+        event.clientX + 15,
+        window.innerWidth - largura - 8
+      )
+    );
+
+    const y = Math.max(
+      8,
+      Math.min(
+        event.clientY + 15,
+        window.innerHeight - altura - 8
+      )
+    );
+
+    tooltip.style.left = `${x}px`;
+    tooltip.style.top = `${y}px`;
+  }
+
+  function ocultar() {
+    tooltip.style.display = 'none';
+  }
+
+  return {mostrar, ocultar};
+}
+
 function mostrarVazio(host, mensagem) {
+  ocultarTooltipGlobal();
+
   host.replaceChildren(
     elemento('p', 'geografia__vazio', mensagem)
   );
@@ -59,10 +162,240 @@ function mostrarVazio(host, mensagem) {
 
 function alterarFiltro(estado, chave, valor) {
   const no = estado?.[chave];
+
   if (!no) return;
 
+  ocultarTooltipGlobal();
+
   no.value = valor;
-  no.dispatchEvent(new Event('input', {bubbles: true}));
+
+  no.dispatchEvent(
+    new Event('input', {bubbles: true})
+  );
+}
+
+function abrirPopupFilme(filme, generosPorFilme, porId) {
+  ocultarTooltipGlobal();
+
+  filme = porId?.get(filme.id_tmdb) ?? filme;
+
+  const popupAnterior = document.getElementById(
+    'popup-filme-geografia'
+  );
+
+  if (popupAnterior) {
+    if (popupAnterior.encerrar) {
+      popupAnterior.encerrar();
+    } else {
+      popupAnterior.remove();
+    }
+  }
+
+  const generos = (
+    generosPorFilme?.get(filme.id_tmdb) ?? []
+  ).map(d => d.generos).join(', ');
+
+  const informacoes = [
+    ['Ano', filme.ano ?? '—'],
+    ['Nota TMDB', formatarNumero(filme.nota, 2)],
+    ['Popularidade', formatarNumero(filme.popularidade, 2)],
+    ['Gêneros', generos || '—'],
+    ['Duração', filme.duracao_min
+      ? `${filme.duracao_min} min`
+      : '—'],
+    ['Pais', filme.codigos_paises ?? '—']
+  ];
+
+  const overlay = elemento('div');
+
+  overlay.id = 'popup-filme-geografia';
+
+  Object.assign(overlay.style, {
+    position: 'fixed',
+    inset: '0',
+    background: 'rgba(0,0,0,.7)',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: '99999',
+    padding: '20px'
+  });
+
+  const cartao = elemento('div');
+
+  Object.assign(cartao.style, {
+    width: '650px',
+    maxWidth: '95vw',
+    maxHeight: '90vh',
+    overflow: 'auto',
+    background: '#ffffff',
+    color: '#262626',
+    borderRadius: '14px',
+    padding: '24px',
+    boxSizing: 'border-box',
+    boxShadow: '0 15px 50px rgba(0,0,0,.3)'
+  });
+
+  const cabecalho = elemento('div');
+
+  Object.assign(cabecalho.style, {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: '15px',
+    marginBottom: '20px'
+  });
+
+  const titulo = elemento(
+    'h2',
+    '',
+    filme.titulo ?? 'Sem título'
+  );
+
+  Object.assign(titulo.style, {
+    margin: '0',
+    fontSize: '22px',
+    color: '#262626'
+  });
+
+  const fechar = elemento('button', '', '×');
+
+  fechar.type = 'button';
+  fechar.setAttribute('aria-label', 'Fechar');
+
+  Object.assign(fechar.style, {
+    border: 'none',
+    background: '#eeeeee',
+    color: '#262626',
+    borderRadius: '50%',
+    width: '32px',
+    height: '32px',
+    flexShrink: '0',
+    fontSize: '20px',
+    cursor: 'pointer'
+  });
+
+  cabecalho.append(titulo, fechar);
+
+  const corpo = elemento('div');
+
+  Object.assign(corpo.style, {
+    display: 'grid',
+    gridTemplateColumns: '180px minmax(0,1fr)',
+    gap: '22px'
+  });
+
+  const posterUrl = filme.poster_url || (
+    filme.poster_path
+      ? `https://image.tmdb.org/t/p/w500${filme.poster_path}`
+      : null
+  );
+
+  const poster = posterUrl
+    ? elemento('img')
+    : elemento('div', '', 'Sem pôster');
+
+  if (posterUrl) {
+    poster.src = posterUrl;
+    poster.alt = filme.titulo ?? 'Pôster';
+  }
+
+  Object.assign(poster.style, {
+    width: '100%',
+    borderRadius: '8px',
+    objectFit: 'cover',
+    alignSelf: 'start',
+    background: '#eeeeee'
+  });
+
+  if (!posterUrl) {
+    Object.assign(poster.style, {
+      minHeight: '250px',
+      display: 'grid',
+      placeItems: 'center',
+      color: '#777777'
+    });
+  }
+
+  const grade = elemento('div');
+
+  Object.assign(grade.style, {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(2,minmax(0,1fr))',
+    gap: '12px',
+    alignContent: 'start'
+  });
+
+  for (const [rotulo, valor] of informacoes) {
+    const item = elemento('div');
+
+    Object.assign(item.style, {
+      padding: '12px',
+      background: '#f5f5f5',
+      borderRadius: '8px',
+      overflowWrap: 'anywhere'
+    });
+
+    const etiqueta = elemento('div', '', rotulo);
+
+    Object.assign(etiqueta.style, {
+      fontSize: '11px',
+      color: '#777777',
+      marginBottom: '6px'
+    });
+
+    const conteudo = elemento(
+      'div',
+      '',
+      String(valor)
+    );
+
+    Object.assign(conteudo.style, {
+      fontSize: '15px',
+      fontWeight: '600'
+    });
+
+    item.append(etiqueta, conteudo);
+    grade.append(item);
+  }
+
+  corpo.append(poster, grade);
+
+  const rodape = elemento(
+    'div',
+    '',
+    'CineTimeline · Dados TMDB'
+  );
+
+  Object.assign(rodape.style, {
+    marginTop: '20px',
+    fontSize: '11px',
+    color: '#888888',
+    textAlign: 'right'
+  });
+
+  cartao.append(cabecalho, corpo, rodape);
+  overlay.append(cartao);
+
+  function encerrar() {
+    document.removeEventListener('keydown', teclado);
+    overlay.remove();
+  }
+
+  function teclado(event) {
+    if (event.key === 'Escape') encerrar();
+  }
+
+  overlay.encerrar = encerrar;
+
+  fechar.addEventListener('click', encerrar);
+
+  overlay.addEventListener('click', event => {
+    if (event.target === overlay) encerrar();
+  });
+
+  document.addEventListener('keydown', teclado);
+  document.body.append(overlay);
 }
 
 function renderizarIndicadores(host, indicadores, generos, pais) {
@@ -71,7 +404,9 @@ function renderizarIndicadores(host, indicadores, generos, pais) {
     return;
   }
 
-  const principal = (generos ?? []).find(d => d.quantidade > 0);
+  const principal = (generos ?? []).find(
+    d => d.quantidade > 0
+  );
 
   const itens = [
     ['Total histórico', formatarNumero(indicadores.quantidadeTotal)],
@@ -84,10 +419,22 @@ function renderizarIndicadores(host, indicadores, generos, pais) {
 
   const grade = elemento('div', 'geografia__kpis');
 
+  const tooltip = criarTooltipPadrao();
+
   for (const [titulo, valor] of itens) {
     const cartao = elemento('div', 'geografia__kpi');
 
-    cartao.title = `${titulo}: ${valor}`;
+    cartao.addEventListener('pointermove', event => {
+      tooltip.mostrar(event, [
+        titulo,
+        valor
+      ]);
+    });
+
+    cartao.addEventListener(
+      'pointerleave',
+      tooltip.ocultar
+    );
 
     cartao.append(
       elemento('span', 'geografia__kpi-rotulo', titulo),
@@ -101,6 +448,8 @@ function renderizarIndicadores(host, indicadores, generos, pais) {
 }
 
 function renderizarGeneros(host, distribuicao, estado, pais, d3) {
+  ocultarTooltipGlobal();
+
   if (!pais) {
     host.replaceChildren();
     return;
@@ -115,6 +464,7 @@ function renderizarGeneros(host, distribuicao, estado, pais, d3) {
       host,
       'Nenhum gênero disponível para o período'
     );
+
     return;
   }
 
@@ -133,6 +483,8 @@ function renderizarGeneros(host, distribuicao, estado, pais, d3) {
   };
 
   const svg = criarSvg(d3, largura, altura);
+
+  const tooltip = criarTooltipPadrao();
 
   const x = d3.scaleBand()
     .domain(dados.map(d => d.genero))
@@ -185,8 +537,10 @@ function renderizarGeneros(host, distribuicao, estado, pais, d3) {
     .attr('dy', '0.35em')
     .attr('font-size', 11)
     .attr('fill', '#66554d')
-    .append('title')
-    .text(d => d);
+    .on('pointermove.tooltip', (event, genero) => {
+      tooltip.mostrar(event, [genero]);
+    })
+    .on('pointerleave.tooltip', tooltip.ocultar);
 
   eixoX.select('path')
     .attr('stroke', '#ad9a8d');
@@ -230,6 +584,8 @@ function renderizarGeneros(host, distribuicao, estado, pais, d3) {
     .on('click', (event, d) => {
       event.stopPropagation();
 
+      tooltip.ocultar();
+
       const proximos = new Set(
         estado?.generos?.value ?? []
       );
@@ -240,16 +596,26 @@ function renderizarGeneros(host, distribuicao, estado, pais, d3) {
         proximos.add(d.genero);
       }
 
-      alterarFiltro(estado, 'generos', [...proximos]);
+      alterarFiltro(
+        estado,
+        'generos',
+        [...proximos]
+      );
     });
 
-  barras.append('title')
-    .text(d =>
-      `${d.genero}: ${formatarNumero(d.quantidade)} filmes`
-    );
+  barras
+    .on('pointermove.tooltip', (event, d) => {
+      tooltip.mostrar(event, [
+        d.genero,
+        `Filmes: ${formatarNumero(d.quantidade)}`
+      ]);
+    })
+    .on('pointerleave.tooltip', tooltip.ocultar);
 
   svg.on('click', event => {
     if (event.target === svg.node()) {
+      tooltip.ocultar();
+
       alterarFiltro(estado, 'generos', []);
     }
   });
@@ -258,6 +624,8 @@ function renderizarGeneros(host, distribuicao, estado, pais, d3) {
 }
 
 function renderizarNotas(host, intervalos, estado, pais, d3) {
+  ocultarTooltipGlobal();
+
   if (!pais) {
     host.replaceChildren();
     return;
@@ -266,7 +634,11 @@ function renderizarNotas(host, intervalos, estado, pais, d3) {
   const dados = intervalos ?? [];
 
   if (!dados.length) {
-    mostrarVazio(host, 'Nenhuma avaliação disponível');
+    mostrarVazio(
+      host,
+      'Nenhuma avaliação disponível'
+    );
+
     return;
   }
 
@@ -282,6 +654,8 @@ function renderizarNotas(host, intervalos, estado, pais, d3) {
 
   const svg = criarSvg(d3, largura, altura);
 
+  const tooltip = criarTooltipPadrao();
+
   const x = d3.scaleLinear()
     .domain([0, 10])
     .range([margem.left, largura - margem.right]);
@@ -291,7 +665,7 @@ function renderizarNotas(host, intervalos, estado, pais, d3) {
       0,
       Math.max(
         1,
-        d3.max(dados, d => d.length) ?? 0
+        d3.max(dados, d => d.length) ?? 1
       )
     ])
     .nice()
@@ -318,11 +692,7 @@ function renderizarNotas(host, intervalos, estado, pais, d3) {
     )
     .attr('height', d => y(0) - y(d.length))
     .attr('rx', 2)
-    .attr('fill', '#ee9148')
-    .append('title')
-    .text(d =>
-      `Notas ${d.x0}–${d.x1}: ${d.length} filmes`
-    );
+    .attr('fill', '#ee9148');
 
   svg.append('g')
     .attr('transform', `translate(0,${altura - margem.bottom})`)
@@ -359,7 +729,10 @@ function renderizarNotas(host, intervalos, estado, pais, d3) {
       [margem.left, margem.top],
       [largura - margem.right, altura - margem.bottom]
     ])
+    .on('start.tooltip', tooltip.ocultar)
     .on('end', event => {
+      tooltip.ocultar();
+
       if (!event.sourceEvent) return;
 
       if (!event.selection) {
@@ -391,10 +764,62 @@ function renderizarNotas(host, intervalos, estado, pais, d3) {
 
   const grupo = svg.append('g').call(brush);
 
+  grupo.select('.overlay')
+    .style('cursor', 'crosshair');
+
   grupo.select('.selection')
     .attr('fill', '#bf4928')
     .attr('fill-opacity', 0.16)
     .attr('stroke', '#702018');
+
+  grupo
+    .on('pointermove.tooltip', event => {
+      if (event.buttons) {
+        tooltip.ocultar();
+        return;
+      }
+
+      const [mx, my] = d3.pointer(
+        event,
+        svg.node()
+      );
+
+      if (
+        mx < margem.left ||
+        mx > largura - margem.right ||
+        my < margem.top ||
+        my > altura - margem.bottom
+      ) {
+        tooltip.ocultar();
+        return;
+      }
+
+      const nota = x.invert(mx);
+
+      const intervalo = dados.find(d =>
+        nota >= d.x0 &&
+        (
+          nota < d.x1 ||
+          (d.x1 === 10 && nota <= 10)
+        )
+      );
+
+      if (!intervalo) {
+        tooltip.ocultar();
+        return;
+      }
+
+      const faixa = intervalo.x1 === 10
+        ? `${intervalo.x0} ≤ nota ≤ ${intervalo.x1}`
+        : `${intervalo.x0} ≤ nota < ${intervalo.x1}`;
+
+      tooltip.mostrar(event, [
+        faixa,
+        `Filmes: ${formatarNumero(intervalo.length)}`
+      ]);
+    })
+    .on('pointerleave.tooltip', tooltip.ocultar)
+    .on('pointerdown.tooltip', tooltip.ocultar);
 
   if (
     selecaoAtual &&
@@ -413,25 +838,28 @@ function renderizarNotas(host, intervalos, estado, pais, d3) {
   host.replaceChildren(svg.node());
 }
 
-function renderizarEconomia(host, filmes, pais, d3) {
+function renderizarEconomia(
+  host,
+  filmes,
+  pais,
+  d3,
+  estado,
+  historico,
+  abrirFilme
+) {
+  ocultarTooltipGlobal();
+
   if (!pais) {
     host.replaceChildren();
     return;
   }
 
-  const dados = (filmes ?? []).filter(
-    d =>
-      d.orcamento_usd > 0 &&
-      d.bilheteria_usd > 0
+  const dados = (filmes ?? []).filter(d =>
+    Number.isFinite(d.orcamento_usd) &&
+    Number.isFinite(d.bilheteria_usd) &&
+    d.orcamento_usd > 0 &&
+    d.bilheteria_usd > 0
   );
-
-  if (!dados.length) {
-    mostrarVazio(
-      host,
-      'Sem dados de orçamento e bilheteria neste período'
-    );
-    return;
-  }
 
   const largura = 700;
   const altura = 230;
@@ -445,16 +873,28 @@ function renderizarEconomia(host, filmes, pais, d3) {
 
   const svg = criarSvg(d3, largura, altura);
 
-  const valores = dados.flatMap(d => [
+  const tooltip = criarTooltipPadrao();
+
+  const referencia = (historico ?? dados).filter(d =>
+    Number.isFinite(d.orcamento_usd) &&
+    Number.isFinite(d.bilheteria_usd) &&
+    d.orcamento_usd > 0 &&
+    d.bilheteria_usd > 0
+  );
+
+  const valores = referencia.flatMap(d => [
     d.orcamento_usd,
     d.bilheteria_usd
   ]);
 
-  const minimo = Math.max(1, d3.min(valores) ?? 1);
+  const minimo = Math.max(
+    Number.MIN_VALUE,
+    d3.min(valores) ?? 1
+  );
 
   const maximo = Math.max(
     minimo * 1.01,
-    d3.max(valores) ?? 10
+    d3.max(valores) ?? 1000000000
   );
 
   const escala = d3.scaleLog()
@@ -495,7 +935,7 @@ function renderizarEconomia(host, filmes, pais, d3) {
     (d, i) => i % passo === 0
   );
 
-  svg.append('g')
+  const pontos = svg.append('g')
     .selectAll('circle')
     .data(amostra)
     .join('circle')
@@ -507,13 +947,7 @@ function renderizarEconomia(host, filmes, pais, d3) {
         ? '#bf4928'
         : '#78716c'
     )
-    .attr('opacity', 0.75)
-    .append('title')
-    .text(d =>
-      `${d.titulo ?? 'Filme'} (${d.ano ?? ''})\n` +
-      `Orçamento: ${moeda.format(d.orcamento_usd)}\n` +
-      `Bilheteria: ${moeda.format(d.bilheteria_usd)}`
-    );
+    .attr('opacity', 0.75);
 
   svg.append('g')
     .attr('transform', `translate(0,${altura - margem.bottom})`)
@@ -537,7 +971,7 @@ function renderizarEconomia(host, filmes, pais, d3) {
 
   svg.append('text')
     .attr('x', largura / 2)
-    .attr('y', altura - 4)
+    .attr('y', altura - 15)
     .attr('font-size', 11)
     .attr('text-anchor', 'middle')
     .attr('fill', '#6f635b')
@@ -555,10 +989,338 @@ function renderizarEconomia(host, filmes, pais, d3) {
     .attr('fill', '#6f635b')
     .text('Bilheteria (USD)');
 
+  svg.append('text')
+    .attr('x', largura / 2)
+    .attr('y', altura - 2)
+    .attr('font-size', 10)
+    .attr('text-anchor', 'middle')
+    .attr('fill', '#6f635b')
+    .text(
+      'Arraste para filtrar · Clique para abrir · Duplo clique para limpar'
+    );
+
+  if (!dados.length) {
+    svg.append('text')
+      .attr('x', (margem.left + largura - margem.right) / 2)
+      .attr('y', (margem.top + altura - margem.bottom) / 2)
+      .attr('text-anchor', 'middle')
+      .attr('font-size', 12)
+      .attr('fill', '#927965')
+      .attr('pointer-events', 'none')
+      .text('Sem dados financeiros para a seleção');
+  }
+
+  const delaunay = amostra.length
+    ? d3.Delaunay.from(
+        amostra,
+        d => x(d.orcamento_usd),
+        d => y(d.bilheteria_usd)
+      )
+    : null;
+
+  let restaurando = false;
+  let inicio = null;
+  let anterior = null;
+  let arrastando = false;
+
+  function dentro(filme, filtro) {
+    if (!filtro) return true;
+
+    return (
+      filme.orcamento_usd >= filtro.orcamentoMinimo &&
+      filme.orcamento_usd <= filtro.orcamentoMaximo &&
+      filme.bilheteria_usd >= filtro.bilheteriaMinima &&
+      filme.bilheteria_usd <= filtro.bilheteriaMaxima
+    );
+  }
+
+  function obterFiltro(selecao) {
+    if (!selecao) return null;
+
+    const [[x0, y0], [x1, y1]] = selecao;
+
+    return {
+      orcamentoMinimo: x.invert(x0),
+      orcamentoMaximo: x.invert(x1),
+      bilheteriaMinima: y.invert(y1),
+      bilheteriaMaxima: y.invert(y0)
+    };
+  }
+
+  function obterPixels(filtro) {
+    if (!filtro) return null;
+
+    return [
+      [
+        x(filtro.orcamentoMinimo),
+        y(filtro.bilheteriaMaxima)
+      ],
+      [
+        x(filtro.orcamentoMaximo),
+        y(filtro.bilheteriaMinima)
+      ]
+    ];
+  }
+
+  function destacar(filtro) {
+    pontos
+      .attr('r', 3.2)
+      .attr('stroke', 'none')
+      .attr('opacity', d =>
+        dentro(d, filtro) ? 0.75 : 0.12
+      );
+  }
+
+  function posicao(event) {
+    const e = event.changedTouches?.[0] ?? event;
+
+    return d3.pointer(e, svg.node());
+  }
+
+  function filmeProximo(mx, my) {
+    if (!delaunay) return null;
+
+    const filme = amostra[
+      delaunay.find(mx, my)
+    ];
+
+    if (!filme) return null;
+
+    const distancia = Math.hypot(
+      mx - x(filme.orcamento_usd),
+      my - y(filme.bilheteria_usd)
+    );
+
+    return distancia <= 10 ? filme : null;
+  }
+
+  function ocultarTooltip() {
+    tooltip.ocultar();
+  }
+
+  function mostrarTooltip(event, filme) {
+    const lucro =
+      filme.bilheteria_usd - filme.orcamento_usd;
+
+    const resultado = lucro > 0
+      ? 'Lucro'
+      : lucro < 0
+        ? 'Prejuízo'
+        : 'Equilíbrio';
+
+    tooltip.mostrar(event, [
+      `${filme.titulo ?? 'Filme'} (${filme.ano ?? ''})`,
+      `Orçamento: ${moeda.format(filme.orcamento_usd)}`,
+      `Bilheteria: ${moeda.format(filme.bilheteria_usd)}`,
+      `${resultado}: ${moeda.format(Math.abs(lucro))}`
+    ]);
+  }
+
+  const brush = d3.brush()
+    .extent([
+      [margem.left, margem.top],
+      [largura - margem.right, altura - margem.bottom]
+    ])
+    .on('start', event => {
+      if (restaurando) return;
+
+      arrastando = true;
+
+      ocultarTooltip();
+
+      anterior = estado?.economia?.value ?? null;
+
+      inicio = event.sourceEvent
+        ? posicao(event.sourceEvent)
+        : null;
+    })
+    .on('brush', event => {
+      if (restaurando) return;
+
+      ocultarTooltip();
+
+      destacar(
+        obterFiltro(event.selection)
+      );
+    })
+    .on('end', event => {
+      if (restaurando) return;
+
+      arrastando = false;
+
+      if (!event.sourceEvent) return;
+
+      if (inicio) {
+        const [mx, my] = posicao(
+          event.sourceEvent
+        );
+
+        const deslocamento = Math.hypot(
+          mx - inicio[0],
+          my - inicio[1]
+        );
+
+        if (deslocamento < 4) {
+          const filme = filmeProximo(mx, my);
+
+          if (filme) {
+            restaurando = true;
+
+            grupo.call(
+              brush.move,
+              obterPixels(anterior)
+            );
+
+            restaurando = false;
+
+            destacar(anterior);
+            ocultarTooltip();
+
+            abrirFilme?.(filme);
+
+            return;
+          }
+        }
+      }
+
+      const filtro = obterFiltro(
+        event.selection
+      );
+
+      destacar(filtro);
+
+      alterarFiltro(
+        estado,
+        'economia',
+        filtro
+      );
+    });
+
+  const grupo = svg.append('g').call(brush);
+
+  grupo.select('.overlay')
+    .style('cursor', 'crosshair');
+
+  grupo.select('.selection')
+    .attr('fill', '#bf4928')
+    .attr('fill-opacity', 0.16)
+    .attr('stroke', '#702018');
+
+  grupo.selectAll('.handle')
+    .attr('fill', '#bf4928')
+    .attr('stroke', '#702018');
+
+  const selecaoAtual = estado?.economia?.value;
+
+  if (selecaoAtual) {
+    restaurando = true;
+
+    grupo.call(
+      brush.move,
+      obterPixels(selecaoAtual)
+    );
+
+    restaurando = false;
+
+    destacar(selecaoAtual);
+  }
+
+  svg.on('pointermove.tooltip', event => {
+    if (arrastando || event.buttons) {
+      ocultarTooltip();
+      return;
+    }
+
+    const [mx, my] = d3.pointer(
+      event,
+      svg.node()
+    );
+
+    if (
+      mx < margem.left ||
+      mx > largura - margem.right ||
+      my < margem.top ||
+      my > altura - margem.bottom
+    ) {
+      ocultarTooltip();
+
+      destacar(
+        estado?.economia?.value ?? null
+      );
+
+      return;
+    }
+
+    const filme = filmeProximo(mx, my);
+
+    if (!filme) {
+      ocultarTooltip();
+
+      destacar(
+        estado?.economia?.value ?? null
+      );
+
+      grupo.select('.overlay')
+        .style('cursor', 'crosshair');
+
+      return;
+    }
+
+    pontos
+      .attr('r', d => d === filme ? 5 : 3.2)
+      .attr('stroke', d =>
+        d === filme ? '#262626' : 'none'
+      )
+      .attr('opacity', d =>
+        d === filme
+          ? 1
+          : dentro(d, estado?.economia?.value)
+            ? 0.35
+            : 0.12
+      );
+
+    grupo.select('.overlay')
+      .style('cursor', 'pointer');
+
+    mostrarTooltip(event, filme);
+  });
+
+  svg.on('pointerleave.tooltip', () => {
+    ocultarTooltip();
+
+    destacar(
+      estado?.economia?.value ?? null
+    );
+
+    grupo.select('.overlay')
+      .style('cursor', 'crosshair');
+  });
+
+  svg.on('dblclick.economia', event => {
+    event.preventDefault();
+
+    restaurando = true;
+
+    grupo.call(brush.move, null);
+
+    restaurando = false;
+
+    ocultarTooltip();
+    destacar(null);
+
+    alterarFiltro(
+      estado,
+      'economia',
+      null
+    );
+  });
+
   host.replaceChildren(svg.node());
 }
 
-function renderizarRanking(host, filmes, pais) {
+function renderizarRanking(host, filmes, pais, abrirFilme) {
+  ocultarTooltipGlobal();
+
   if (!pais) {
     host.replaceChildren();
     return;
@@ -571,6 +1333,7 @@ function renderizarRanking(host, filmes, pais) {
       host,
       'Nenhum filme disponível para o período'
     );
+
     return;
   }
 
@@ -578,6 +1341,8 @@ function renderizarRanking(host, filmes, pais) {
     'div',
     'geografia__lista-ranking'
   );
+
+  const tooltip = criarTooltipPadrao();
 
   for (const [i, filme] of dados.entries()) {
     const linha = elemento(
@@ -618,12 +1383,49 @@ function renderizarRanking(host, filmes, pais) {
 
     faixa.append(barra);
 
-    linha.title = (
-      `${filme.titulo ?? 'Sem título'} · ` +
-      `Pontuação geral: ${nota.textContent}/100`
+    linha.style.cursor = 'pointer';
+
+    linha.tabIndex = 0;
+
+    linha.setAttribute('role', 'button');
+
+    linha.addEventListener(
+      'pointermove',
+      event => {
+        tooltip.mostrar(event, [
+          `${filme.titulo ?? 'Sem título'} (${filme.ano ?? ''})`,
+          `Posição: ${i + 1}º`,
+          `Pontuação geral: ${nota.textContent}/100`
+        ]);
+      }
     );
 
+    linha.addEventListener(
+      'pointerleave',
+      tooltip.ocultar
+    );
+
+    linha.addEventListener('click', () => {
+      tooltip.ocultar();
+
+      abrirFilme?.(filme);
+    });
+
+    linha.addEventListener('keydown', event => {
+      if (
+        event.key === 'Enter' ||
+        event.key === ' '
+      ) {
+        event.preventDefault();
+
+        tooltip.ocultar();
+
+        abrirFilme?.(filme);
+      }
+    });
+
     linha.append(titulo, nota, faixa);
+
     lista.append(linha);
   }
 
@@ -695,7 +1497,11 @@ export function criarPaginaGeografia(aba) {
   );
 
   reproduzir.type = 'button';
-  reproduzir.setAttribute('aria-pressed', 'false');
+
+  reproduzir.setAttribute(
+    'aria-pressed',
+    'false'
+  );
 
   controles.append(periodo, reproduzir);
 
@@ -720,7 +1526,11 @@ export function criarPaginaGeografia(aba) {
   );
 
   marcador.append(
-    elemento('span', 'geografia__ano', '1900')
+    elemento(
+      'span',
+      'geografia__ano',
+      '1900'
+    )
   );
 
   trilho.append(marcador);
@@ -851,6 +1661,8 @@ export function criarPaginaGeografia(aba) {
   );
 
   function alterarVisao(pais) {
+    ocultarTooltipGlobal();
+
     const selecionado = pais != null;
 
     if (selecionado) {
@@ -884,10 +1696,33 @@ export function criarPaginaGeografia(aba) {
   );
 
   voltar.addEventListener('click', () => {
+    ocultarTooltipGlobal();
+
     alterarVisao(null);
+
     pagina.dispatchEvent(
       new CustomEvent('geografia:limparSelecao')
     );
+  });
+
+  pagina.addEventListener(
+    'pointerleave',
+    ocultarTooltipGlobal
+  );
+
+  const observadorVisibilidade = new MutationObserver(() => {
+    if (pagina.hidden) {
+      ocultarTooltipGlobal();
+
+      document.getElementById(
+        'popup-filme-geografia'
+      )?.encerrar?.();
+    }
+  });
+
+  observadorVisibilidade.observe(pagina, {
+    attributes: true,
+    attributeFilter: ['hidden']
   });
 
   pagina._hostsCompactos = {
@@ -916,7 +1751,10 @@ export function observarPaisGeografia() {
     },
 
     rejected(erro) {
-      console.error('Erro ao selecionar país:', erro);
+      console.error(
+        'Erro ao selecionar país:',
+        erro
+      );
     }
   };
 }
@@ -938,7 +1776,10 @@ function ativarGraficosCompactos(modulo, pagina) {
       },
 
       rejected(erro) {
-        console.error('Erro no Observable:', erro);
+        console.error(
+          'Erro no Observable:',
+          erro
+        );
       }
     }).define(
       dependencias,
@@ -1004,14 +1845,37 @@ function ativarGraficosCompactos(modulo, pagina) {
     [
       'dadosEconomicos',
       'paisSelecionado',
-      'd3'
+      'd3',
+      'estadoFiltros',
+      'selecaoEconomica',
+      'dadosPaisHistorico',
+      'generosPorFilme'
     ],
-    (filmes, pais, d3) => {
+    (
+      filmes,
+      pais,
+      d3,
+      estado,
+      selecao,
+      historico,
+      generosPorFilme
+    ) => {
+      const porId = new Map(
+        historico.map(d => [d.id_tmdb, d])
+      );
+
       renderizarEconomia(
         hosts.economia,
         filmes,
         pais,
-        d3
+        d3,
+        estado,
+        historico,
+        filme => abrirPopupFilme(
+          filme,
+          generosPorFilme,
+          porId
+        )
       );
     }
   );
@@ -1019,10 +1883,30 @@ function ativarGraficosCompactos(modulo, pagina) {
   observar(
     [
       'rankingGeral',
-      'paisSelecionado'
+      'paisSelecionado',
+      'dadosPaisHistorico',
+      'generosPorFilme'
     ],
-    (filmes, pais) => {
-      renderizarRanking(hosts.ranking, filmes, pais);
+    (
+      filmes,
+      pais,
+      historico,
+      generosPorFilme
+    ) => {
+      const porId = new Map(
+        historico.map(d => [d.id_tmdb, d])
+      );
+
+      renderizarRanking(
+        hosts.ranking,
+        filmes,
+        pais,
+        filme => abrirPopupFilme(
+          filme,
+          generosPorFilme,
+          porId
+        )
+      );
     }
   );
 }
@@ -1090,7 +1974,10 @@ export async function configurarScrollytellingGeografia(modulo) {
     fulfilled() {},
 
     rejected(erro) {
-      console.error('Erro ao atualizar mapa:', erro);
+      console.error(
+        'Erro ao atualizar mapa:',
+        erro
+      );
     }
   }).define(
     ['atualizacaoMapaPeriodo'],
@@ -1182,6 +2069,8 @@ export async function configurarScrollytellingGeografia(modulo) {
 
     if (indiceAplicado === indiceAtual) return;
 
+    ocultarTooltipGlobal();
+
     indiceAplicado = indiceAtual;
 
     modulo.redefine(
@@ -1239,7 +2128,10 @@ export async function configurarScrollytellingGeografia(modulo) {
     if (pendente) return;
 
     pendente = true;
-    requestAnimationFrame(atualizarRolagem);
+
+    requestAnimationFrame(
+      atualizarRolagem
+    );
   }
 
   function animar(instante) {
@@ -1273,6 +2165,8 @@ export async function configurarScrollytellingGeografia(modulo) {
   }
 
   botao.addEventListener('click', () => {
+    ocultarTooltipGlobal();
+
     if (reproduzindo) {
       pausar();
       return;
@@ -1296,7 +2190,9 @@ export async function configurarScrollytellingGeografia(modulo) {
     'geografia:limparSelecao',
     async () => {
       try {
-        const svg = await modulo.value('viewof mapa');
+        const svg = await modulo.value(
+          'viewof mapa'
+        );
 
         const fundo = svg.querySelector(
           ':scope > rect'
@@ -1320,13 +2216,25 @@ export async function configurarScrollytellingGeografia(modulo) {
 
   window.addEventListener(
     'scroll',
-    agendar,
+    () => {
+      if (!pagina.hidden) {
+        ocultarTooltipGlobal();
+      }
+
+      agendar();
+    },
     {passive: true}
   );
 
   window.addEventListener(
     'resize',
-    agendar
+    () => {
+      if (!pagina.hidden) {
+        ocultarTooltipGlobal();
+      }
+
+      agendar();
+    }
   );
 
   window.addEventListener(
