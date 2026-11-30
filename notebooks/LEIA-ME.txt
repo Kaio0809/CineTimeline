@@ -1,0 +1,3 @@
+Copie para esta pasta os notebooks exportados do Observable, um por aba.
+Mantenha as dependências e anexos FileAttachment de cada notebook na mesma estrutura do export.
+Configure src/manifest.js para apontar o caminho de cada módulo.

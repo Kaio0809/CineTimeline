@@ -1,0 +1,588 @@
+.pagina.pagina--geografia {
+  position: relative;
+  left: 50%;
+  width: 100vw;
+  max-width: none;
+  margin-left: -50vw;
+  padding: 24px 0 70px;
+  box-sizing: border-box;
+  background: #fffdf9;
+}
+
+.pagina--geografia,
+.pagina--geografia * {
+  box-sizing: border-box;
+}
+
+.pagina--geografia[hidden] {
+  display: none !important;
+}
+
+.pagina--geografia .geografia__intro {
+  width: min(1300px, 94%);
+  margin: 0 auto 24px;
+}
+
+.geografia__scrolly {
+  position: relative;
+  min-height: 3100px;
+}
+
+.geografia__fixo {
+  position: sticky;
+  top: 76px;
+  z-index: 3;
+  width: 100%;
+  padding: 8px 0 14px;
+  background: #fffdf9;
+}
+
+.geografia__controles {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  width: min(1550px, 95%);
+  margin: 0 auto 12px;
+}
+
+.geografia__periodo {
+  color: #bf4928;
+  font-size: 16px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.geografia__reproduzir {
+  padding: 10px 20px;
+  border: 1px solid #702018;
+  border-radius: 999px;
+  background: #702018;
+  color: #fff3d6;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.geografia__reproduzir:hover {
+  background: #bf4928;
+}
+
+.geografia__reproduzir[aria-pressed='true'] {
+  background: #fffdf9;
+  color: #702018;
+}
+
+.geografia__layout {
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  width: min(1700px, 100%);
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.geografia__timeline,
+.geografia__palco {
+  height: clamp(
+    580px,
+    calc(100dvh - 185px),
+    790px
+  );
+}
+
+.geografia__timeline {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding-left: 24px;
+  min-width: 0;
+}
+
+.geografia__trilho {
+  position: relative;
+  flex-shrink: 0;
+  width: 2px;
+  height: calc(100% - 35px);
+  background: #d4bfb0;
+}
+
+.geografia__marcador {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 13px;
+  height: 13px;
+  transform: translate(-50%, -50%);
+  border: 3px solid #bf4928;
+  border-radius: 50%;
+  background: #fffdf9;
+  box-shadow: 0 0 0 4px #fffdf9;
+}
+
+.geografia__ano {
+  position: absolute;
+  left: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #bf4928;
+  font-size: 19px;
+  font-weight: 800;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.geografia__palco {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #eadacc;
+  border-radius: 15px;
+  background: #fffdf9;
+}
+
+.geografia__mapa {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 10px;
+  background: #fffdf9;
+}
+
+.geografia__mapa > .observablehq,
+.geografia__mapa > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+}
+
+.geografia__mapa svg {
+  display: block;
+  width: 88%;
+  height: 88%;
+  max-width: 88%;
+  max-height: 88%;
+  object-fit: contain;
+}
+
+.geografia__estatisticas {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-rows: 54px 82px minmax(0, 1fr);
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+  padding: 12px;
+  overflow: hidden;
+  background: #fffdf9;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.geografia--pais-selecionado .geografia__mapa {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.geografia--pais-selecionado .geografia__estatisticas {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.geografia__topo-pais {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.geografia__identificacao {
+  min-width: 0;
+}
+
+.geografia__etiqueta {
+  display: block;
+  color: #a97155;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+}
+
+.geografia__nome-pais {
+  margin: 2px 0 0;
+  color: #702018;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 29px;
+  line-height: 1.1;
+}
+
+.geografia__voltar {
+  flex-shrink: 0;
+  padding: 8px 15px;
+  border: 1px solid #bf4928;
+  border-radius: 999px;
+  background: #fffdf9;
+  color: #702018;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.geografia__voltar:hover {
+  background: #702018;
+  color: #fff3d6;
+}
+
+.geografia__indicadores-compactos {
+  min-width: 0;
+  min-height: 0;
+}
+
+.geografia__kpis {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 9px;
+  height: 100%;
+}
+
+.geografia__kpi {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 9px 12px;
+  border: 1px solid #eadacc;
+  border-radius: 10px;
+  background: #fff7ee;
+}
+
+.geografia__kpi-rotulo {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #775d50;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.geografia__kpi-valor {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #702018;
+  font-size: clamp(16px, 1.6vw, 24px);
+  line-height: 1.12;
+}
+
+.geografia__grade {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.geografia__painel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 10px 12px;
+  border: 1px solid #eadacc;
+  border-radius: 11px;
+  background: #fffdf9;
+}
+
+.geografia__painel-titulo {
+  margin: 0 0 6px;
+  color: #702018;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.geografia__painel-conteudo {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.geografia__grafico-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.geografia__vazio {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  margin: 0;
+  color: #927965;
+  font-size: 13px;
+  text-align: center;
+}
+
+.geografia__painel--generos .geografia__painel-conteudo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.geografia__painel--generos .geografia__grafico-svg {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.geografia__painel--notas .geografia__painel-conteudo,
+.geografia__painel--economia .geografia__painel-conteudo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.geografia__painel--notas .geografia__grafico-svg,
+.geografia__painel--economia .geografia__grafico-svg {
+  flex: 0 0 auto;
+  width: 84%;
+  height: 84%;
+  max-width: 84%;
+  max-height: 84%;
+  object-fit: contain;
+}
+
+.geografia__lista-ranking {
+  display: grid;
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  height: 100%;
+}
+
+.geografia__filme {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: center;
+  gap: 5px 9px;
+  min-width: 0;
+}
+
+.geografia__filme-nome {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  color: #54483f;
+}
+
+.geografia__filme-pontos {
+  font-size: 12px;
+  color: #702018;
+}
+
+.geografia__filme-trilho {
+  grid-column: 1 / -1;
+  display: block;
+  height: 5px;
+  border-radius: 3px;
+  background: #f1e3d6;
+}
+
+.geografia__filme-barra {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: #ee9148;
+}
+
+.geografia__filme:first-child .geografia__filme-barra {
+  background: #bf4928;
+}
+
+.geografia__ranking-mundial {
+  width: min(920px, 90%);
+  margin: 22px auto 0;
+  padding: 16px;
+  border: 1px solid #eadacc;
+  border-radius: 14px;
+  background: #fffdf9;
+}
+
+.geografia__ranking-titulo {
+  display: none;
+}
+
+.geografia__ranking-host {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.geografia__ranking-host svg {
+  display: block;
+  width: min(100%, 760px);
+  height: auto;
+  max-width: 100%;
+  max-height: 510px;
+}
+
+.geografia--pais-selecionado .geografia__ranking-mundial {
+  display: none;
+}
+
+@media (max-width: 1100px) {
+  .geografia__layout {
+    grid-template-columns: 110px minmax(0, 1fr);
+    padding: 0 12px;
+    gap: 7px;
+  }
+
+  .geografia__timeline {
+    padding-left: 18px;
+  }
+
+  .geografia__ano {
+    left: 19px;
+    font-size: 15px;
+  }
+
+  .geografia__estatisticas {
+    padding: 8px;
+    gap: 7px;
+    grid-template-rows:
+      48px
+      72px
+      minmax(0, 1fr);
+  }
+
+  .geografia__kpis {
+    gap: 5px;
+  }
+
+  .geografia__kpi {
+    padding: 7px;
+  }
+
+  .geografia__kpi-rotulo {
+    font-size: 10px;
+  }
+
+  .geografia__grade {
+    gap: 7px;
+  }
+
+  .geografia__painel {
+    padding: 8px;
+  }
+
+  .geografia__ranking-mundial {
+    width: min(820px, 90%);
+  }
+
+  .geografia__ranking-host svg {
+    width: min(100%, 700px);
+  }
+}
+
+@media (max-width: 750px) {
+  .geografia__fixo {
+    position: relative;
+    top: auto;
+  }
+
+  .geografia__scrolly {
+    min-height: 0;
+  }
+
+  .geografia__layout {
+    grid-template-columns: 90px minmax(0, 1fr);
+    padding: 0 5px;
+    gap: 5px;
+  }
+
+  .geografia__timeline {
+    padding-left: 10px;
+  }
+
+  .geografia__ano {
+    left: 15px;
+    font-size: 12px;
+  }
+
+  .geografia__palco,
+  .geografia__timeline {
+    height: 1100px;
+  }
+
+  .geografia__mapa {
+    height: 430px;
+  }
+
+  .geografia__mapa svg {
+    width: 94%;
+    height: 94%;
+    max-width: 94%;
+    max-height: 94%;
+  }
+
+  .geografia__estatisticas {
+    grid-template-rows:
+      auto
+      auto
+      1fr;
+  }
+
+  .geografia__kpis {
+    grid-template-columns:
+      repeat(3, minmax(0, 1fr));
+    grid-template-rows:
+      repeat(2, 65px);
+  }
+
+  .geografia__grade {
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(4, 210px);
+  }
+
+  .geografia__nome-pais {
+    font-size: 22px;
+  }
+
+  .geografia__kpi-valor {
+    font-size: 15px;
+  }
+
+  .geografia__voltar {
+    padding: 7px;
+    font-size: 11px;
+  }
+
+  .geografia__ranking-mundial {
+    width: 94%;
+    padding: 10px;
+  }
+
+  .geografia__ranking-host svg {
+    width: 100%;
+    max-height: none;
+  }
+}

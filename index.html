@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  >
+
+  <meta name="theme-color" content="#702018">
+
+  <meta
+    name="description"
+    content="CineTimeline: uma exploração interativa da transformação do cinema ao longo da história."
+  >
+
+  <link rel="icon" type="image/png" href="./imagens/claquete.png">
+  <link rel="apple-touch-icon" href="./imagens/claquete.png">
+
+
+  <title>CineTimeline — A história do cinema</title>
+
+  <link rel="stylesheet" href="./estilos/site.css">
+  <link rel="stylesheet" href="./estilos/geografia.css">
+  <link rel="stylesheet" href="./estilos/generos.css">
+  <link rel="stylesheet" href="./estilos/economia.css">
+  <link rel="stylesheet" href="./estilos/popularidade.css">
+  <link rel="stylesheet" href="./estilos/panorama.css">
+  <link rel="stylesheet" href="./estilos/pessoas.css">
+
+
+  <script type="module" src="./src/app.js"></script>
+</head>
+
+<body>
+
+  <a class="skip-link" href="#principal">
+    Ir para o conteúdo
+  </a>
+
+  <header class="site-header">
+
+    <div class="site-header__inner">
+
+      <a
+        class="brand"
+        href="#explorador"
+        aria-label="CineTimeline, início"
+      >
+
+        <span class="brand__mark" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+
+        <span>
+          Cine<span class="brand__accent">Timeline</span>
+        </span>
+
+      </a>
+
+      <nav
+        id="navegacao"
+        class="nav"
+        aria-label="Seções do CineTimeline"
+      ></nav>
+
+    </div>
+
+  </header>
+
+  <main id="principal">
+
+    <section
+      class="hero"
+      aria-labelledby="hero-titulo"
+    >
+
+      <div class="hero__content">
+
+        <div class="eyebrow">
+
+          <span class="eyebrow__dot"></span>
+
+          Uma viagem pelo cinema · 1900—2026
+
+        </div>
+
+        <h1 id="hero-titulo">
+          Como o cinema se transformou ao longo da história?
+          <br>
+          <em>Visualize.</em>
+        </h1>
+
+        <p>
+          Explore filmes, gêneros, países, bilheterias,
+          avaliações e as pessoas por trás das câmeras, role a tela e acompanhe o cinema pelas pelas eras.
+        </p>
+        </a>
+
+      </div>
+
+      <div class="hero__art">
+
+        <div class="hero__image-container">
+
+          <img
+            src="./imagens/croquete.png"
+            alt="Claquete de cinema"
+            class="hero__imagem"
+            decoding="async"
+          >
+
+        </div>
+
+        <div class="hero__art-label">
+          CINEMA / DADOS / HISTÓRIA
+        </div>
+
+      </div>
+
+    </section>
+
+    <div
+      id="abas"
+      class="tabs-region"
+      aria-live="off"
+    ></div>
+
+  </main>
+
+  <footer class="site-footer">
+
+    <div>
+      <strong>CineTimeline</strong>
+      <span>·</span>
+      Visualização histórica do cinema
+    </div>
+
+    <p>
+      As análises descrevem a cobertura dos conjuntos
+      de dados utilizados, não necessariamente toda
+      a produção mundial.
+    </p>
+    <p>Os datasets utilizados são amostras com dados reais! Fonte: TMDB</p>
+
+  </footer>
+
+</body>
+</html>

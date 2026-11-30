@@ -1,0 +1,14 @@
+{
+  "name": "8ee4b4e423853e7a",
+  "main": "8ee4b4e423853e7a@197.js",
+  "version": "197.0.0",
+  "homepage": "https://observablehq.com/d/8ee4b4e423853e7a",
+  "author": {
+    "name": "Kaio",
+    "url": "https://observablehq.com/@kaio89"
+  },
+  "type": "module",
+  "peerDependencies": {
+    "@observablehq/runtime": "4 - 5"
+  }
+}

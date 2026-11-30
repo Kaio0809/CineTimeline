@@ -1,0 +1,14 @@
+{
+  "name": "@kaio89/cine-timeline-explorador-de-filmes",
+  "main": "5b82b455ee02b835@61.js",
+  "version": "61.0.0",
+  "homepage": "https://observablehq.com/@kaio89/cine-timeline-explorador-de-filmes",
+  "author": {
+    "name": "Kaio",
+    "url": "https://observablehq.com/@kaio89"
+  },
+  "type": "module",
+  "peerDependencies": {
+    "@observablehq/runtime": "4 - 5"
+  }
+}

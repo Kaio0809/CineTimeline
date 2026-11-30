@@ -1,0 +1,1149 @@
+.pagina.pagina--generos {
+  position: relative;
+  left: 50%;
+  width: 100vw;
+  max-width: none;
+  margin-left: -50vw;
+  padding: 24px 0 70px;
+  box-sizing: border-box;
+  background: #fffdf9;
+}
+
+.pagina--generos,
+.pagina--generos * {
+  box-sizing: border-box;
+}
+
+.pagina--generos[hidden],
+.generos__principal[hidden],
+.generos__multiples[hidden],
+.generos__grupos[hidden] {
+  display: none !important;
+}
+
+/* ==========================================
+   INTRODUÇÃO
+   ========================================== */
+
+.generos__intro,
+.generos__abertura,
+.generos__galeria {
+  width: min(1370px, 95%);
+  margin-inline: auto;
+}
+
+.generos__intro {
+  margin-bottom: 22px;
+}
+
+.generos__abertura {
+  margin-bottom: 48px;
+  padding: 20px 22px;
+  border: 1px solid #eadacc;
+  border-radius: 15px;
+  background: #fffaf3;
+}
+
+.generos__abertura-topo h3 {
+  margin: 0 0 5px;
+  color: #702018;
+  font-size: clamp(21px, 2.4vw, 30px);
+}
+
+.generos__abertura-topo p {
+  margin: 0;
+  color: #746254;
+  font-size: 13px;
+}
+
+/* ==========================================
+   GRAFO INICIAL
+   ========================================== */
+
+.generos__grafo {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 420px;
+  width: 100%;
+}
+
+.generos__grafo svg {
+  display: block;
+  width: min(100%, 1000px);
+  height: auto;
+  max-height: 75dvh;
+}
+
+/* ==========================================
+   SCROLLYTELLING
+   ========================================== */
+
+.generos__scrolly {
+  position: relative;
+  min-height: 3600px;
+}
+
+.generos__fixo {
+  position: sticky;
+  top: 80px;
+  z-index: 2;
+  width: 100%;
+  padding: 8px 0 12px;
+  background: #fffdf9;
+}
+
+.generos__layout {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  align-items: stretch;
+  gap: 10px;
+  width: min(1720px, 100%);
+  padding: 0 12px;
+  margin-inline: auto;
+}
+
+/* ==========================================
+   LINHA DO TEMPO
+   ========================================== */
+
+.generos__timeline {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  min-width: 0;
+  padding-left: 19px;
+}
+
+.generos__trilho {
+  position: relative;
+  flex: 0 0 2px;
+  height: calc(100% - 36px);
+  background: #d4bfb0;
+}
+
+.generos__marcador {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 13px;
+  height: 13px;
+  transform: translate(-50%, -50%);
+  border: 3px solid #bf4928;
+  border-radius: 50%;
+  background: #fffdf9;
+  box-shadow: 0 0 0 4px #fffdf9;
+}
+
+.generos__ano {
+  position: absolute;
+  left: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #bf4928;
+  font-size: 16px;
+  font-weight: 800;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================
+   PAINEL ÚNICO
+   ========================================== */
+
+.generos__painel-unico {
+  display: grid;
+
+  grid-template-columns:
+    176px
+    minmax(0, 1fr);
+
+  grid-template-rows:
+    auto
+    auto
+    minmax(0, 1fr);
+
+  width: 100%;
+  min-width: 0;
+  min-height: 590px;
+
+  height: clamp(
+    590px,
+    calc(100dvh - 114px),
+    890px
+  );
+
+  border: 1px solid #eadacc;
+  border-radius: 15px;
+  background: #fffdf9;
+  overflow: hidden;
+}
+
+/* ==========================================
+   CABEÇALHO DO PAINEL
+   ========================================== */
+
+.generos__painel-topo {
+  grid-column: 1 / -1;
+  grid-row: 1;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 16px;
+  min-height: 60px;
+  padding: 9px 18px;
+
+  background: #fff9f1;
+}
+
+.generos__painel-identificacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+  min-width: 0;
+}
+
+.generos__nome-visualizacao {
+  color: #702018;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.generos__periodo {
+  color: #bf4928;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.generos__painel-acoes {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.generos__reproduzir,
+.generos__alternar {
+  padding: 9px 14px;
+  border: 1px solid #702018;
+  border-radius: 8px;
+  background: #702018;
+  color: #fff;
+
+  font: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  white-space: nowrap;
+
+  cursor: pointer;
+}
+
+.generos__reproduzir:hover,
+.generos__alternar:hover {
+  background: #bf4928;
+}
+
+.generos__reproduzir[aria-pressed='true'] {
+  background: #fffdf9;
+  color: #702018;
+}
+
+/* ==========================================
+   NAVEGAÇÃO DOS SMALL MULTIPLES
+   ========================================== */
+
+.generos__grupos {
+  grid-column: 1 / -1;
+  grid-row: 2;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  gap: 10px;
+  min-height: 46px;
+  padding: 6px 18px;
+
+  background: #fffaf5;
+}
+
+.generos__grupos-rotulo {
+  color: #775d50;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.generos__grupos-botoes {
+  display: flex;
+  gap: 7px;
+}
+
+.generos__grupo-botao {
+  padding: 6px 12px;
+  border: 1px solid #d9b9a7;
+  border-radius: 7px;
+  background: transparent;
+  color: #702018;
+
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+
+  cursor: pointer;
+}
+
+.generos__grupo-botao:hover {
+  background: #fff0e2;
+}
+
+.generos__grupo-botao[aria-pressed='true'] {
+  border-color: #bf4928;
+  background: #bf4928;
+  color: #fff;
+}
+
+/* ==========================================
+   ÁREA DOS GRÁFICOS
+   ========================================== */
+
+.generos__painel-corpo {
+  grid-column: 2;
+  grid-row: 3;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* ==========================================
+   VISUALIZAÇÃO PRINCIPAL
+   ========================================== */
+
+.generos__principal {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 37fr)
+    minmax(0, 63fr);
+
+  grid-template-rows:
+    repeat(2, minmax(0, 1fr));
+
+  column-gap: 12px;
+  row-gap: 8px;
+
+  width: 100%;
+  height: 100%;
+
+  min-width: 0;
+  min-height: 0;
+
+  padding: 10px 12px;
+}
+
+.generos__cartao {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+  min-height: 0;
+
+  padding: 7px;
+  border: 0;
+  background: transparent;
+}
+
+.generos__cartao-titulo {
+  flex: 0 0 auto;
+  margin: 0 0 6px;
+
+  color: #702018;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+/* 100 bolinhas */
+
+.generos__cartao--bolinhas {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+/* Notas em anéis */
+
+.generos__cartao--notas {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+/* Streamgraph */
+
+.generos__cartao--streamgraph {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+/* ==========================================
+   CONTEÚDO DOS GRÁFICOS
+   ========================================== */
+
+.generos__cartao-grafico {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  flex: 1 1 auto;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+
+  overflow: hidden;
+}
+
+.generos__principal
+.generos__cartao-grafico > .observablehq {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  height: 100%;
+
+  min-width: 0;
+  min-height: 0;
+}
+
+.generos__principal
+.generos__cartao-grafico svg {
+  display: block;
+
+  width: 100% !important;
+  height: 100% !important;
+
+  max-width: 100%;
+  max-height: 100%;
+}
+
+/* ==========================================
+   DIMINUIR OS DOIS GRÁFICOS CIRCULARES
+   ========================================== */
+
+.generos__cartao--bolinhas
+.generos__cartao-grafico > .observablehq,
+.generos__cartao--notas
+.generos__cartao-grafico > .observablehq {
+  width: 90%;
+  height: 90%;
+  margin: auto;
+}
+
+.generos__cartao--bolinhas
+.generos__cartao-grafico > svg,
+.generos__cartao--notas
+.generos__cartao-grafico > svg {
+  width: 90% !important;
+  height: 90% !important;
+  margin: auto;
+}
+
+/* ==========================================
+   SMALL MULTIPLES
+   ========================================== */
+
+.generos__multiples {
+  width: 100%;
+  height: 100%;
+
+  min-width: 0;
+  min-height: 0;
+
+  overflow: hidden;
+}
+
+.generos__multiples .generos__cartao {
+  height: 100%;
+  padding: 6px 10px 8px;
+}
+
+.generos__multiples .generos__cartao-titulo {
+  display: none;
+}
+
+.generos__multiples .generos__cartao-grafico,
+.generos__multiples
+.generos__cartao-grafico > .observablehq {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  min-width: 0;
+  min-height: 0;
+}
+
+.pagina--generos
+.generos__multiples
+.painel-popularidade-generos {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+.pagina--generos
+.generos__multiples
+.painel-popularidade-generos > .titulo,
+.pagina--generos
+.generos__multiples
+.painel-popularidade-generos > .periodo,
+.pagina--generos
+.generos__multiples
+.painel-popularidade-generos > .rodape {
+  display: none;
+}
+
+.pagina--generos
+.generos__multiples
+.painel-popularidade-generos > .descricao {
+  flex: 0 0 auto;
+  margin: 0 0 7px;
+  font-size: 12px;
+  text-align: left;
+}
+
+.pagina--generos
+.generos__multiples
+.painel-popularidade-generos > .conteudo {
+  flex: 1 1 auto;
+
+  width: 100%;
+  height: 100%;
+
+  min-width: 0;
+  min-height: 0;
+}
+
+/* 5 colunas × 2 linhas */
+
+.pagina--generos
+.generos__multiples
+.painel-popularidade-generos .grade {
+  display: grid;
+
+  grid-template-columns:
+    repeat(5, minmax(0, 1fr));
+
+  grid-template-rows:
+    repeat(2, minmax(0, 1fr));
+
+  gap: 10px 12px;
+
+  width: 100%;
+  height: 100%;
+
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Grupo 1: 10 primeiros gêneros */
+
+.pagina--generos
+.generos__multiples[data-grupo='1']
+.painel-popularidade-generos
+.grade > .cartao:nth-child(n + 11) {
+  display: none !important;
+}
+
+/* Grupo 2: 9 últimos gêneros */
+
+.pagina--generos
+.generos__multiples[data-grupo='2']
+.painel-popularidade-generos
+.grade > .cartao:nth-child(-n + 10) {
+  display: none !important;
+}
+
+/* ==========================================
+   CARTÕES DOS SMALL MULTIPLES
+   ========================================== */
+
+.pagina--generos
+.generos__multiples
+.painel-popularidade-generos .cartao,
+.pagina--generos
+.generos__multiples
+.painel-popularidade-generos .cartao.selecionado {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+
+  padding: 6px 5px !important;
+
+  border: 0 !important;
+  border-radius: 7px;
+
+  background: transparent !important;
+  box-shadow: none !important;
+
+  overflow: hidden;
+}
+
+.pagina--generos
+.generos__multiples
+.painel-popularidade-generos .cartao:hover {
+  background: #fff5ec !important;
+}
+
+.pagina--generos
+.generos__multiples
+.painel-popularidade-generos .cartao.selecionado {
+  background: #fff0e2 !important;
+}
+
+.pagina--generos
+.generos__multiples
+.painel-popularidade-generos .cabecalho-cartao {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+
+  gap: 5px;
+  min-height: 29px;
+  flex: 0 0 auto;
+}
+
+.pagina--generos
+.generos__multiples
+.painel-popularidade-generos .nome {
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.pagina--generos
+.generos__multiples
+.painel-popularidade-generos .maximo {
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.pagina--generos
+.generos__multiples
+.painel-popularidade-generos .grafico {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  flex: 1 1 auto;
+
+  width: 100%;
+  min-height: 0;
+}
+
+.pagina--generos
+.generos__multiples
+.painel-popularidade-generos .grafico svg {
+  display: block;
+
+  width: 100% !important;
+  height: 100% !important;
+
+  max-width: 100%;
+  max-height: 100%;
+}
+
+/* ==========================================
+   FOCO INDIVIDUAL DOS SMALL MULTIPLES
+   ========================================== */
+
+.pagina--generos
+.generos__multiples
+.painel-popularidade-generos .foco {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  height: 100%;
+
+  min-height: 0;
+  padding: 9px 12px;
+
+  border: 0;
+  background: transparent;
+}
+
+.pagina--generos
+.generos__multiples
+.painel-popularidade-generos .foco .grafico {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.pagina--generos
+.generos__multiples
+.painel-popularidade-generos .cabecalho-foco {
+  flex: 0 0 auto;
+  margin-bottom: 6px;
+}
+
+/* ==========================================
+   LEGENDA LATERAL COMPARTILHADA
+   ========================================== */
+
+.generos__legenda-compartilhada {
+  grid-column: 1;
+  grid-row: 3;
+
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+  min-height: 0;
+
+  padding: 12px 10px 12px 14px;
+
+  background: #fff9f1;
+  border-radius: 0 0 0 15px;
+}
+
+.generos__legenda-cabecalho {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+
+  gap: 4px;
+  margin-bottom: 7px;
+}
+
+.generos__legenda-titulo {
+  color: #702018;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.generos__legenda-dica {
+  width: 100%;
+  color: #806d5f;
+  font-size: 10px;
+  line-height: 1.3;
+}
+
+.generos__limpar-filtros {
+  margin: 5px 0 0;
+
+  padding: 5px 8px;
+
+  border: 1px solid #d3bdae;
+  border-radius: 7px;
+
+  background: #fffdf9;
+  color: #702018;
+
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.generos__limpar-filtros:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* Lista vertical com 19 gêneros */
+
+.generos__legenda-itens {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1fr);
+
+  grid-template-rows:
+    repeat(19, minmax(0, 1fr));
+
+  flex: 1 1 0;
+
+  min-width: 0;
+  min-height: 0;
+
+  gap: 1px;
+}
+
+.generos__legenda-item {
+  display: flex;
+  align-items: center;
+
+  gap: 6px;
+
+  min-width: 0;
+  min-height: 0;
+
+  padding: 0;
+  border: 0;
+
+  background: transparent;
+  color: #5f5047;
+
+  text-align: left;
+  cursor: pointer;
+}
+
+.generos__legenda-cor {
+  flex: 0 0 9px;
+
+  width: 9px;
+  height: 9px;
+
+  border-radius: 2px;
+}
+
+.generos__legenda-nome {
+  font-size: 11px;
+  line-height: 1.16;
+
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.generos__legenda-item--apagado {
+  opacity: 0.28;
+}
+
+.generos__legenda-item:hover .generos__legenda-nome,
+.generos__legenda-item[aria-pressed='true']
+.generos__legenda-nome {
+  color: #702018;
+  font-weight: 800;
+}
+
+/* ==========================================
+   CONTROLES INTERNOS DO NOTEBOOK
+   ========================================== */
+
+.generos__controles-internos {
+  display: none;
+}
+
+/* ==========================================
+   GALERIA HISTÓRICA
+   ========================================== */
+
+.generos__galeria {
+  margin-top: 48px;
+}
+
+.generos__galeria-host {
+  width: 100%;
+}
+
+/* ==========================================
+   DESKTOPS INTERMEDIÁRIOS
+   ========================================== */
+
+@media (max-width: 1200px) and (min-width: 761px) {
+  .generos__fixo {
+    top: 112px;
+  }
+
+  .generos__layout {
+    grid-template-columns:
+      86px
+      minmax(0, 1fr);
+
+    padding-inline: 8px;
+    gap: 7px;
+  }
+
+  .generos__timeline {
+    padding-left: 13px;
+  }
+
+  .generos__ano {
+    left: 14px;
+    font-size: 14px;
+  }
+
+  .generos__painel-unico {
+    grid-template-columns:
+      156px
+      minmax(0, 1fr);
+
+    height: clamp(
+      590px,
+      calc(100dvh - 145px),
+      890px
+    );
+  }
+
+  .generos__principal {
+    grid-template-columns:
+      minmax(0, 39fr)
+      minmax(0, 61fr);
+
+    gap: 8px;
+  }
+
+  .generos__legenda-compartilhada {
+    padding: 9px 7px 9px 10px;
+  }
+
+  .generos__legenda-nome {
+    font-size: 10px;
+  }
+
+  .pagina--generos
+  .generos__multiples
+  .painel-popularidade-generos .grade {
+    gap: 6px;
+  }
+}
+
+/* ==========================================
+   TELAS BAIXAS
+   ========================================== */
+
+@media (max-height: 800px) and (min-width: 761px) {
+  .generos__painel-topo {
+    min-height: 53px;
+  }
+
+  .generos__principal {
+    padding-block: 5px;
+  }
+
+  .generos__legenda-compartilhada {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+}
+
+/* ==========================================
+   TELAS PEQUENAS
+   ========================================== */
+
+@media (max-width: 760px) {
+  .generos__scrolly {
+    min-height: 0;
+  }
+
+  .generos__fixo {
+    position: relative;
+    top: auto;
+  }
+
+  .generos__layout {
+    grid-template-columns:
+      43px
+      minmax(0, 1fr);
+
+    padding-inline: 5px;
+    gap: 5px;
+  }
+
+  .generos__timeline {
+    padding-left: 5px;
+  }
+
+  .generos__ano {
+    left: 9px;
+    font-size: 10px;
+  }
+
+  .generos__painel-unico {
+    grid-template-columns:
+      minmax(0, 1fr);
+
+    grid-template-rows:
+      auto
+      auto
+      auto
+      auto;
+
+    height: auto;
+    min-height: 0;
+  }
+
+  /* Cabeçalho */
+
+  .generos__painel-topo {
+    grid-column: 1;
+    grid-row: 1;
+
+    align-items: flex-start;
+    flex-wrap: wrap;
+
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .generos__painel-acoes {
+    width: 100%;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .generos__reproduzir,
+  .generos__alternar {
+    font-size: 11px;
+    padding: 8px 9px;
+  }
+
+  /* Grupos */
+
+  .generos__grupos {
+    grid-column: 1;
+    grid-row: 2;
+
+    align-items: flex-start;
+    flex-direction: column;
+
+    gap: 5px;
+    padding: 8px 10px;
+  }
+
+  .generos__grupos-botoes {
+    width: 100%;
+  }
+
+  .generos__grupo-botao {
+    flex: 1;
+    font-size: 11px;
+    padding: 7px 5px;
+  }
+
+  /* Legenda */
+
+  .generos__legenda-compartilhada {
+    grid-column: 1;
+    grid-row: 3;
+
+    padding: 10px;
+    border-radius: 0;
+  }
+
+  .generos__legenda-cabecalho {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 7px;
+  }
+
+  .generos__legenda-dica {
+    width: 100%;
+  }
+
+  .generos__legenda-itens {
+    display: grid;
+
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+
+    grid-template-rows: none;
+
+    gap: 6px 8px;
+  }
+
+  /* Corpo */
+
+  .generos__painel-corpo {
+    grid-column: 1;
+    grid-row: 4;
+    min-height: 0;
+  }
+
+  /* Três gráficos */
+
+  .generos__principal {
+    grid-template-columns: 1fr;
+
+    grid-template-rows:
+      280px
+      300px
+      400px;
+
+    gap: 8px;
+    height: auto;
+    padding: 8px;
+  }
+
+  .generos__cartao--bolinhas {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .generos__cartao--notas {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .generos__cartao--streamgraph {
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  /* Small Multiples */
+
+  .generos__multiples {
+    height: auto;
+    overflow: visible;
+  }
+
+  .generos__multiples .generos__cartao {
+    height: auto;
+    padding: 9px;
+  }
+
+  .generos__multiples .generos__cartao-grafico,
+  .generos__multiples
+  .generos__cartao-grafico > .observablehq,
+  .pagina--generos
+  .generos__multiples
+  .painel-popularidade-generos,
+  .pagina--generos
+  .generos__multiples
+  .painel-popularidade-generos > .conteudo {
+    height: auto;
+  }
+
+  .pagina--generos
+  .generos__multiples
+  .painel-popularidade-generos .grade {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+
+    grid-template-rows: none;
+    grid-auto-rows: 165px;
+
+    gap: 12px 6px;
+    height: auto;
+  }
+
+  .pagina--generos
+  .generos__multiples
+  .painel-popularidade-generos .foco {
+    height: 450px;
+  }
+
+  /* Grafo inicial */
+
+  .generos__grafo {
+    min-height: 270px;
+  }
+
+  .generos__grafo svg {
+    max-height: 460px;
+  }
+}

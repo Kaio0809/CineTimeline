@@ -1,0 +1,575 @@
+
+.pagina.pagina--economia {
+  position: relative;
+  left: 50%;
+  width: 100vw;
+  max-width: none;
+  margin-left: -50vw;
+  padding: 24px 0 70px;
+  box-sizing: border-box;
+  background: #fffdf9;
+}
+
+.pagina--economia,
+.pagina--economia * {
+  box-sizing: border-box;
+}
+
+.pagina--economia[hidden],
+.pagina--economia .economia__grupo[hidden] {
+  display: none !important;
+}
+
+.economia__intro,
+.economia__historicos {
+  width: min(1330px, 94%);
+  margin-inline: auto;
+}
+
+.economia__intro {
+  margin-bottom: 22px;
+}
+
+.economia__scrolly {
+  position: relative;
+  min-height: 3650px;
+}
+
+.economia__fixo {
+  position: sticky;
+  top: 80px;
+  z-index: 3;
+  width: 100%;
+  padding: 6px 0 10px;
+  background: #fffdf9;
+}
+
+.economia__layout {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 6px;
+  align-items: stretch;
+  width: min(1850px, 100%);
+  padding: 0 8px;
+  margin-inline: auto;
+}
+
+.economia__timeline {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding-left: 7px;
+  min-width: 0;
+}
+
+.economia__trilho {
+  position: relative;
+  flex: 0 0 2px;
+  width: 2px;
+  height: calc(100% - 40px);
+  background: #d4bfb0;
+}
+
+.economia__marcador {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 13px;
+  height: 13px;
+  transform: translate(-50%, -50%);
+  border: 3px solid #bf4928;
+  border-radius: 50%;
+  background: #fffdf9;
+  box-shadow: 0 0 0 4px #fffdf9;
+}
+
+.economia__ano {
+  position: absolute;
+  top: 50%;
+  left: 16px;
+  transform: translateY(-50%);
+  color: #bf4928;
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.economia__palco {
+  display: grid;
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 700px;
+  height: clamp(700px, calc(100dvh - 94px), 990px);
+  overflow: hidden;
+  border: 1px solid #eadacc;
+  border-radius: 15px;
+  background: #fffdf9;
+}
+
+.economia__topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  min-height: 58px;
+  padding: 8px 17px;
+  background: #fff9f1;
+}
+
+.economia__identificacao {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 15px;
+  min-width: 0;
+}
+
+.economia__titulo {
+  color: #702018;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.economia__periodo {
+  color: #bf4928;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.economia__acoes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.economia__botao {
+  padding: 8px 12px;
+  border: 1px solid #702018;
+  border-radius: 8px;
+  background: #702018;
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.economia__botao:hover:not(:disabled) {
+  background: #bf4928;
+}
+
+.economia__botao--limpar {
+  background: transparent;
+  color: #702018;
+  border-color: #d5b4a3;
+}
+
+.economia__botao:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.economia__botao--play[aria-pressed='true'] {
+  background: #fffdf9;
+  color: #702018;
+}
+
+.economia__indicadores {
+  min-width: 0;
+  padding: 6px 10px;
+}
+
+.economia__kpis {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.economia__kpi {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  min-height: 65px;
+  padding: 7px 8px;
+  border-radius: 9px;
+  background: #fff5e9;
+}
+
+.economia__kpi-nome {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #806a5e;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.economia__kpi-valor {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #702018;
+  font-size: clamp(15px, 1.6vw, 24px);
+  line-height: 1.1;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.economia__navegacao {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  padding: 0 10px 7px;
+  min-width: 0;
+}
+
+.economia__aba {
+  min-width: 0;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: #f7efe8;
+  color: #725647;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.economia__aba:hover {
+  background: #efdfd0;
+}
+
+.economia__aba[aria-pressed='true'] {
+  background: #bf4928;
+  color: #fff;
+}
+
+.economia__cenas {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 0 8px 5px;
+}
+
+.economia__grupo {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.economia__grade {
+  display: grid;
+  flex: 1 1 0%;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  gap: 10px;
+}
+
+.economia__grade--financeiro {
+  grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.economia__grade--comparativo {
+  grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
+  grid-template-rows: minmax(0, 62fr) minmax(0, 38fr);
+  gap: 9px 10px;
+}
+
+.economia__visualizacao {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid #f0e3d7;
+  border-radius: 9px;
+  background: #fffdf9;
+}
+
+.economia__visualizacao--generos {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+}
+
+.economia__visualizacao--continentes {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.economia__visualizacao--ranking {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.economia__zoom {
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 930px;
+}
+
+.economia__zoom .controles-dispersao {
+  margin: 0 auto 2px !important;
+  max-width: 100% !important;
+  gap: 7px !important;
+}
+
+.economia__zoom .controles-dispersao button {
+  padding: 6px 9px !important;
+}
+
+.economia__zoom .controles-dispersao .instrucao {
+  font-size: 10px;
+}
+
+.economia__grafico {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex: 1 1 0%;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.economia__grafico svg {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.economia__ferramentas {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.economia__ampliar {
+  pointer-events: auto;
+  border: 1px solid #e3cbb7;
+  border-radius: 6px;
+  background: rgba(255, 253, 249, 0.94);
+  color: #702018;
+  padding: 4px 7px;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.economia__ampliar:hover {
+  background: #fff0e4;
+}
+
+.economia__grade[data-expandido] {
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-rows: minmax(0, 1fr) !important;
+}
+
+.economia__grade[data-expandido] .economia__visualizacao {
+  display: none;
+}
+
+.economia__grade[data-expandido='generos']
+.economia__visualizacao--generos,
+
+.economia__grade[data-expandido='ranking']
+.economia__visualizacao--ranking,
+
+.economia__grade[data-expandido='continentes']
+.economia__visualizacao--continentes {
+  display: flex;
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+}
+
+.economia__rodape {
+  padding: 3px 10px 6px;
+  color: #857064;
+  font-size: 10px;
+  text-align: center;
+}
+
+.economia__historicos {
+  margin-top: 35px;
+  margin-bottom: 50px;
+}
+
+.economia__historicos .economia__host {
+  width: 100%;
+  min-width: 0;
+}
+
+@media (max-width: 1150px) and (min-width: 761px) {
+  .economia__layout {
+    grid-template-columns: 74px minmax(0, 1fr);
+    padding-inline: 6px;
+  }
+
+  .economia__topo {
+    padding-inline: 10px;
+  }
+
+  .economia__kpi-nome {
+    font-size: 10px;
+  }
+}
+
+@media (max-height: 800px) and (min-width: 761px) {
+  .economia__palco {
+    min-height: 590px;
+    height: max(590px, calc(100dvh - 94px));
+  }
+
+  .economia__indicadores {
+    padding-block: 5px;
+  }
+
+  .economia__kpi {
+    min-height: 61px;
+  }
+}
+
+@media (max-width: 760px) {
+  .economia__scrolly {
+    min-height: 0;
+  }
+
+  .economia__fixo {
+    position: relative;
+    top: auto;
+  }
+
+  .economia__layout {
+    grid-template-columns: 39px minmax(0, 1fr);
+    gap: 4px;
+    padding-inline: 5px;
+  }
+
+  .economia__timeline {
+    padding-left: 5px;
+  }
+
+  .economia__ano {
+    left: 8px;
+    font-size: 10px;
+  }
+
+  .economia__palco {
+    height: auto;
+    min-height: 0;
+    grid-template-rows: auto auto auto auto auto;
+  }
+
+  .economia__topo {
+    flex-wrap: wrap;
+    padding: 10px;
+    gap: 10px;
+  }
+
+  .economia__acoes {
+    flex-wrap: wrap;
+  }
+
+  .economia__indicadores {
+    padding-inline: 7px;
+  }
+
+  .economia__kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .economia__kpi {
+    min-height: 65px;
+  }
+
+  .economia__kpi-valor {
+    font-size: 17px;
+  }
+
+  .economia__navegacao {
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: 7px;
+    gap: 5px;
+  }
+
+  .economia__cenas,
+  .economia__grupo,
+  .economia__grade {
+    height: auto;
+  }
+
+  .economia__cenas {
+    padding: 0 8px 10px;
+  }
+
+  .economia__grade {
+    flex: initial;
+  }
+
+  .economia__grade--financeiro,
+  .economia__grade--comparativo {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    gap: 16px;
+  }
+
+  .economia__visualizacao--generos,
+  .economia__visualizacao--continentes,
+  .economia__visualizacao--ranking {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .economia__visualizacao {
+    min-height: 310px;
+  }
+
+  .economia__visualizacao--generos {
+    min-height: 470px;
+  }
+
+  .economia__visualizacao--continentes {
+    min-height: 420px;
+  }
+
+  .economia__visualizacao--ranking {
+    min-height: 280px;
+  }
+
+  .economia__zoom .controles-dispersao {
+    flex-wrap: wrap;
+  }
+
+  .economia__historicos {
+    width: 96%;
+  }
+
+  .economia__grade[data-expandido] {
+    min-height: 480px;
+  }
+}
